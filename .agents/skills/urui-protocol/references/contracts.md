@@ -436,3 +436,13 @@ rules after all of them.
 
 `doc.toc` is an indented `/slug title` list: two spaces per level, one level
 of nesting, slugs matching `[A-Za-z0-9._~-]` with at most two segments.
+
+An optional `x-docs-version` header on `doc.toc` versions the pages: the
+runtime appends `?v=<version>` to the help links, the iframe `src`, and
+same-origin links under `docsRoot` inside a loaded page, so a plain reload
+after the docs change misses every browser and Eyre cache. Without the
+header, addresses stay bare. The consumer stamps it with
+`(docs-versioned:uhttp payload (mole |.(.^(@uvI %cz (en-beam byk.bowl /doc)))))`.
+Never drive the `doc.toc` route from `-test`: under a test bowl the `%cz`
+scry names a ship or case the test ship may not hold, blocks, escapes
+`mole`, and kills the test thread.

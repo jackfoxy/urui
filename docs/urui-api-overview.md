@@ -60,7 +60,7 @@ Line references to graph-viz are against its `dev` branch.
 | `compose:urui-css` | the stylesheet |
 | `config-js:urui-ace` | the Ace loader script |
 | `core:urui-js` | urui's half of the application bundle |
-| `respond` / `asset-route` / `require-auth` in `urui-http` | eyre payloads |
+| `respond` / `asset-route` / `require-auth` / `docs-versioned` in `urui-http` | eyre payloads; `x-docs-version` on `doc.toc` |
 | `file-path` / `browse-path` / `browse-json` in `urui-clay` | Clay paths and browse json |
 
 **Browser, at run time, in this order**

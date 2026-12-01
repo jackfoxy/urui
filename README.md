@@ -91,7 +91,9 @@ smallest.
    ```
 
    The Ace files come from `web/ace/` with the loader from `urui-ace`; the
-   agent looks GET routes up with `asset-route:uhttp`.
+   agent looks GET routes up with `asset-route:uhttp`, and stamps the
+   `doc.toc` response with `docs-versioned:uhttp` so Help pages reload
+   after a docs change.
 
 6. **Serve the file wire** from the agent: build a policy once with
    `(make-policy:ufiles files /data/<app> strict)`, answer the

@@ -121,16 +121,25 @@ async function installBackend(page, options = {}) {
       index = '<!doctype html><title>Fixture Docs</title>',
       toc = '/users-guide/md    Users Guide',
       pagesGlob = '**/docs/**',
-      pages = '<!doctype html><title>Fixture / Users Guide</title>'
+      pages = '<!doctype html><title>Fixture / Users Guide</title>',
+      //  `x-docs-version` on doc.toc, or a function returning it per fetch
+      version
     } = docs === true ? {} : docs;
     await page.route('**/docs', async route => {
       await route.fulfill({status: 200, contentType: 'text/html', body: index});
     });
     await page.route('**/apps/urui-fixture/doc.toc', async route => {
-      await route.fulfill({status: 200, contentType: 'text/plain', body: toc});
+      const current = typeof version === 'function' ? version() : version;
+      const headers = current ? {'x-docs-version': current} : {};
+      await route.fulfill({
+        status: 200, contentType: 'text/plain', headers, body: toc
+      });
     });
+    //  `pages` may be a function of the requested url
     await page.route(pagesGlob, async route => {
-      await route.fulfill({status: 200, contentType: 'text/html', body: pages});
+      const body = typeof pages === 'function'
+        ? pages(route.request().url()) : pages;
+      await route.fulfill({status: 200, contentType: 'text/html', body});
     });
   }
 }
