@@ -44,7 +44,7 @@ def manifest():
     # Documentation with one source: the Ace reference is generated
     # from the manifest the gate reads, and the policy and dialog
     # contracts are the same in every app.  An app's own
-    # keyboard-shortcuts.md is not synced -- its prose is its own, and
+    # keyboard/<app>-keys.md is not synced -- its prose is its own, and
     # only the chord table inside it is generated.
     for shared in ("desk/doc/keyboard/ace-keys.md",
                    "desk/doc/keyboard/key-policy.md",

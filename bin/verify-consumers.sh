@@ -29,7 +29,7 @@ for argument in "$@"; do
   esac
 done
 if [[ ${#CONSUMERS[@]} -eq 0 ]]; then
-  CONSUMERS=(obelisk graph-viz heathcliff)
+  CONSUMERS=(obelisk graph-viz heathcliff quiz)
 fi
 
 "$ROOT/bin/check-purity.sh"
@@ -87,7 +87,7 @@ for name in "${CONSUMERS[@]}"; do
     #  same arm the gate reads.
     if ! node "$ROOT/bin/keyboard-docs.js" --check --consumer "$dest" \
         >/dev/null 2>&1; then
-      echo "DOCS     $name (desk/doc/keyboard-shortcuts.md)" >&2
+      echo "DOCS     $name (desk/doc/keyboard/$name-keys.md)" >&2
       status=1
     fi
     #  Every suite the consumer's desk carries, not only the synced

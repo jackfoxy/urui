@@ -145,9 +145,25 @@ const targets = [];
 if (consumer === uruiRoot) {
   targets.push([path.join(uruiRoot, 'desk/doc/keyboard/ace-keys.md'), aceDoc()]);
 }
-//  the chord table, in whichever document carries the markers
-const doc = path.join(consumer, 'desk/doc/keyboard-shortcuts.md');
-if (fs.existsSync(doc)) {
+//  the chord table, in whichever document carries the markers: an
+//  app's own desk/doc/keyboard/<app>-keys.md beside the synced docs
+function chordDoc(root) {
+  const dir = path.join(root, 'desk/doc/keyboard');
+  if (!fs.existsSync(dir)) return null;
+  const found = fs.readdirSync(dir).sort()
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => path.join(dir, name))
+    .find((file) => fs.readFileSync(file, 'utf8').includes(OPEN));
+  return found || null;
+}
+const doc = chordDoc(consumer);
+if (consumer !== uruiRoot && !doc) {
+  process.stderr.write(
+    `no document in desk/doc/keyboard carries the ${OPEN} markers\n`
+  );
+  process.exit(1);
+}
+if (doc) {
   targets.push([doc, spliced(fs.readFileSync(doc, 'utf8'), chordTable(consumer))]);
 }
 
