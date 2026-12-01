@@ -13,7 +13,7 @@
 //   the Ace reference  the same hundred-row table lived in two apps'
 //                      docs and in ace-win-linux-shortcuts.json, which
 //                      the conflict gate reads.  Now urui generates
-//                      desk/doc/ace-keys.md from that manifest and
+//                      desk/doc/keyboard/ace-keys.md from that manifest and
 //                      syncs it, so the gate and the docs cannot
 //                      disagree about what Ace binds.
 //
@@ -143,7 +143,7 @@ function spliced(current, generated) {
 const targets = [];
 //  the Ace reference lives in urui and is synced from there
 if (consumer === uruiRoot) {
-  targets.push([path.join(uruiRoot, 'desk/doc/ace-keys.md'), aceDoc()]);
+  targets.push([path.join(uruiRoot, 'desk/doc/keyboard/ace-keys.md'), aceDoc()]);
 }
 //  the chord table, in whichever document carries the markers
 const doc = path.join(consumer, 'desk/doc/keyboard-shortcuts.md');

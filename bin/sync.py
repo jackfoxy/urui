@@ -46,9 +46,9 @@ def manifest():
     # contracts are the same in every app.  An app's own
     # keyboard-shortcuts.md is not synced -- its prose is its own, and
     # only the chord table inside it is generated.
-    for shared in ("desk/doc/ace-keys.md",
-                   "desk/doc/key-policy.md",
-                   "desk/doc/modal-keys.md"):
+    for shared in ("desk/doc/keyboard/ace-keys.md",
+                   "desk/doc/keyboard/key-policy.md",
+                   "desk/doc/keyboard/modal-keys.md"):
         if (ROOT / shared).is_file():
             paths.append(shared)
     # The conflict gate and the two keymap manifests it reads.  Not the
