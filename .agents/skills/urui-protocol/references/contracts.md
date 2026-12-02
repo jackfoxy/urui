@@ -149,8 +149,10 @@ The hash is `(scot %uv (shax text))` over the text a `load` would return.
 
 Codecs: `%wain`, `%cord`, `%json` are pure; `%mime` reads and writes text
 through the mark's own mime conversion on the file's desk (the mark must
-exist there; the expected read-back is its canonical text); `%view` is
-read-only, its text from `view`. A mark absent from `codecs` takes
+exist there; the expected read-back is its canonical text); `%text` reads a
+stored cord or wain alike, with no mark, and writes as `%mime` does, its
+expected read-back read the same way (md is a wain on `%base` and a cord
+where `%docs` serves it); `%view` is read-only, its text from `view`. A mark absent from `codecs` takes
 `fallback`. A file its codec cannot decode loads through `view` as
 read-only when `view` is set.
 
@@ -159,6 +161,12 @@ read-only when `view` is set.
 case. It must map a path's children to its location's children (browse
 relies on it). An unwritable location loads `readonly` and refuses
 changes; `locate`'s own failure is answered as given.
+
+`admit` (`(unit $-([rel=path text=@t] (unit failure)))`) refuses a file by
+path and text: a `load` after it is read, a browser `save` before anything
+is read or written (`write`, the app's own save, is not asked). Build the
+policy per request so the gate can close over app state; to refuse a mark
+before Clay is asked, narrow the roots' `marks` in that policy instead.
 
 `markdown` (`(unit [limit=@dr render=$-(@t (unit @t))])`) answers the
 `markdown` op: `render` under a `%jinx` CPU bound of `limit`, a crash or `~`
@@ -172,7 +180,7 @@ parser: `policy(markdown `[~s10 render:umd])`.
 
 | Arm | Sample | Product |
 | --- | --- | --- |
-| `make-policy` | `[files root strict]` | `policy`: the stores' roots, stock codecs (`wain` txt/csv/tab, `cord` html/svg, `mime` md, `json`), `verify=&`, `timeout=~s10`, `max-bytes=1.048.576`, `fallback=~`, `locate=~`, `view=~`, `markdown=~`; adjust the product for the rest |
+| `make-policy` | `[files root strict]` | `policy`: the stores' roots, stock codecs (`wain` txt/csv/tab, `cord` html/svg, `text` md, `json`), `verify=&`, `timeout=~s10`, `max-bytes=1.048.576`, `fallback=~`, `locate=~`, `view=~`, `markdown=~`, `admit=~`; adjust the product for the rest |
 | `resolve` | `[policy bowl rel]` | `(each location failure)`: `locate`'s answer, or `rel` under `root` on our desk at now |
 | `handle` | `[policy bowl eyre-id req current=(unit pending)]` | `outcome` = `[cards next=(unit pending)]` |
 | `write` | `[policy bowl eyre-id rel text overwrite current]` | `outcome`; an app-computed save, allowed into `save=|` roots |
