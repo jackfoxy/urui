@@ -31,6 +31,7 @@
               share=`['page' 12.288 16.384]
               kinds=~[[%md 'Markdown' '# New page'] [%txt 'Text' 'notes']]
               modes=~[[%txt 'ace/mode/plain_text']]
+              live=|
           ==
           :*  name=%memo
               noun='Memo'
@@ -43,6 +44,7 @@
               share=~
               kinds=~
               modes=~
+              live=|
       ==  ==
       ~[[view=%page-files store=%page scopes=~]]
   ==

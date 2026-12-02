@@ -53,7 +53,9 @@ A document kind is data, not code:
 | a `$root` | the store's `roots`; the agent's policy follows automatically through `++make-policy`, but a mark without a stock codec needs one added to the policy |
 | a tree | a `%views` level `fixed` entry and a `$tree` naming that view |
 | an action | the store's `actions` list — urui emits and wires `{store}-{action}` |
-| a previewer for a mark | `runtime.documents.previews.register(mark, factory)` in the consumer, where `factory({host, store})` returns `{show, hide, dispose}` and `factory.render(panel, text)` draws a reference; urui shows the view toggle for any tab whose mark has one |
+| a previewer for a mark | `runtime.documents.previews.register(mark, factory)` in the consumer, where `factory({host, store, live})` returns `{show, hide, dispose}` (plus `update(tab, text)` for live edits) and `factory.render(panel, text)` draws a reference; urui shows the view toggle for any tab whose mark has one, unless `factory.toggle === false` |
+| a live preview in the result pane | `live=&` on the store; the result pane needs a `%panel` band; `options.documents[store].previewing(on, tab)` to hide app controls while it shows |
+| Markdown rendered by the ship | `/+  umd=urui-markdown` in the agent and `policy(markdown `[limit render:umd])` on the file route; a custom `transport` adds `markdown(text)`; `runtime.documents.markdown(text)` for the app's own views |
 | domain reaction | `options.documents[store]`: `activate`, `afterActivate`, `loaded`, `saved`, and `fields` for app data on a tab |
 | several kinds of new document | the store's `kinds`, one `[mark label starter]` per kind, each mark admitted by a root; `options.documents[store].kinds()` to offer only some of them now; `modes` for an Ace mode per mark (the mode's script must be loaded) |
 

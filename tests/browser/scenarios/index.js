@@ -14,4 +14,7 @@ const documents = [
   'document-readonly', 'preview-hosts', 'document-seams', 'document-kinds'
 ];
 
-module.exports = {shell, app, documents, all: [...shell, ...app]};
+//  Run against urui-fixture-live, whose one store previews live.
+const live = ['document-live'];
+
+module.exports = {shell, app, documents, live, all: [...shell, ...app]};

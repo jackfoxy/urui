@@ -14,7 +14,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const uruiRoot = path.resolve(__dirname, '..');
-const {assemble} = require(path.join(uruiRoot, 'tests/browser/serve-app.js'));
 const {evaluate, readSource} =
   require(path.join(uruiRoot, 'tests/browser/eval-assets.js'));
 
@@ -86,41 +85,41 @@ function wildcards(file) {
     .map(([kind, token]) => resolve(kind, token.slice(1))[1]);
 }
 
-//  Deepest first, the order the `=>` chain needs.
-function wildcardChain(file) {
-  const chain = [];
-  const walk = (current) => {
-    for (const relative of wildcards(current)) {
-      const resolved = fs.existsSync(path.join(consumer, relative))
-        ? path.join(consumer, relative)
-        : path.join(uruiRoot, relative);
-      walk(resolved);
-      collect(resolved);
-      if (!chain.includes(relative)) chain.push(relative);
-    }
-  };
-  walk(file);
-  return chain;
+function located(relative) {
+  return fs.existsSync(path.join(consumer, relative))
+    ? path.join(consumer, relative)
+    : path.join(uruiRoot, relative);
+}
+
+//  The `=>` prefix giving `file` its own wildcard imports, deepest
+//  first.  As ford does, a splat reaches only the file that asks for
+//  it: put in front of every library, a consumer's lib/test.hoon
+//  splatting its own /sur shadowed names inside urui's vendored
+//  Markdown parser, which on a ship never sees that /sur.
+function splatsOf(file) {
+  return wildcards(file).map((relative) => {
+    const resolved = located(relative);
+    collect(resolved);
+    return `=>  ${splatsOf(resolved)}${readSource(resolved)}\n`;
+  }).join('');
 }
 
 //  Depth first, so every library is bound before the file importing it —
-//  the order ford would use.
+//  the order ford would use — each with its own splats.
 const bindings = [];
 const seen = new Set();
 function collect(file) {
   for (const [face, relative] of imports(file)) {
     if (seen.has(relative)) continue;
     seen.add(relative);
-    const resolved = fs.existsSync(path.join(consumer, relative))
-      ? path.join(consumer, relative)
-      : path.join(uruiRoot, relative);
+    const resolved = located(relative);
     collect(resolved);
-    bindings.push([face, relative]);
+    const prefix = splatsOf(resolved);
+    bindings.push([face, prefix + readSource(resolved)]);
   }
 }
-const chain = wildcardChain(testFile);
 collect(testFile);
-bindings.push(['tst', path.relative(consumer, testFile)]);
+const suite = splatsOf(testFile) + readSource(testFile);
 
 const arms = only.length ? only : Array.from(
   source.matchAll(/^\+\+ {2}(test-[a-z0-9-]+)/gm), (match) => match[1]
@@ -128,16 +127,12 @@ const arms = only.length ? only : Array.from(
 if (!arms.length) throw new Error('no test arms found');
 
 const expression = `:*  ${arms.map((arm) => `(lent ${arm}:tst)`).join('  ')}  ==`;
-//  Each wildcard splat resolves consumer-first, so a consumer's own
-//  lib/test.hoon -- and whatever its context pulls in -- is what the
-//  suite compiles against, as on a ship.
-const splats = chain.map((relative) => {
-  const resolved = fs.existsSync(path.join(consumer, relative))
-    ? path.join(consumer, relative)
-    : path.join(uruiRoot, relative);
-  return `=>  ${readSource(resolved)}\n`;
-}).join('');
-const program = splats + assemble(bindings, expression, consumer);
+//  Each splat resolves consumer-first, so a consumer's own lib/test.hoon
+//  -- and whatever its context pulls in -- is what the suite compiles
+//  against, as on a ship.
+const program = [...bindings, ['tst', suite]]
+  .map(([face, text]) => `=+  ^=  ${face}\n${text}`)
+  .join('\n') + `\n${expression}`;
 
 evaluate(program).then((output) => {
   const plain = output.replace(/\x1b\[[0-9;]*m/g, '');

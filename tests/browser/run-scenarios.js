@@ -15,7 +15,8 @@ const application = process.argv[2];
 if (!application) {
   throw new Error('usage: node run-scenarios.js APP_JS [SET]');
 }
-//  `all` by default; `documents` runs against urui-fixture-docs
+//  `all` by default; `documents` runs against urui-fixture-docs and
+//  `live` against urui-fixture-live
 const set = process.argv[3] || 'all';
 const names = scenarios[set];
 if (!Array.isArray(names)) throw new Error(`unknown scenario set: ${set}`);

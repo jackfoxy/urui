@@ -54,6 +54,8 @@ module.exports = async (env) => {
   assert.equal(text.mark, 'txt');
   assert.equal(text.text, 'notes');
   assert.equal(session.mode, 'ace/mode/plain_text', 'txt has its mode');
+  //  the txt previewer is live only: no source/preview toggle for text
+  assert.equal(el('page-display').hidden, true);
 
   add().listeners.click({});
   menu.children[0].listeners.click();
@@ -61,6 +63,7 @@ module.exports = async (env) => {
   assert.equal(markdown.mark, 'md');
   assert.equal(markdown.text, '# New page');
   assert.equal(session.mode, 'ace/mode/text', 'md keeps the host mode');
+  assert.equal(el('page-display').hidden, false);
 
   // ---- a draft's mark survives a session restore; a forged one drops -----
   runtime.session.save();

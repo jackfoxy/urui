@@ -22,7 +22,8 @@ def digest(path):
 
 
 def manifest():
-    paths = ["desk/sur/urui.hoon"]
+    # sur/markdown is the vendored parser's, which lib/markdown imports
+    paths = ["desk/sur/urui.hoon", "desk/sur/markdown.hoon"]
     paths += [p.relative_to(ROOT).as_posix()
               for p in sorted((ROOT / "desk/lib").glob("*.hoon"))
               if p.name != "test.hoon"]

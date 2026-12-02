@@ -20,7 +20,9 @@ Line references to graph-viz are against its `dev` branch.
   `$store` names its `roots` (scope and marks), `actions`, `preview`,
   `refs` and `share`; `kinds` lists the kinds of new document `+` makes
   (a menu when two or more are available) and `modes` sets the Ace mode
-  by mark. A draft keeps its kind's mark until it is saved.
+  by mark. A draft keeps its kind's mark until it is saved. A `live`
+  store previews its active tab in the result pane, over the app's own
+  content there, as it is typed.
 - **Emitted JSON** — `urui-config.hoon` turns that into
   `window.URUI_CONFIG` with camelCase keys; a `(unit)` becomes `null` and a
   `@ud` becomes a number with `scot`'s dots stripped. The json key names,
@@ -43,12 +45,14 @@ Line references to graph-viz are against its `dev` branch.
   layout, and dialogs. It returns a large **unfrozen, internal** object:
   `runtime.tabs`, `.panes`, `.theme`, `.layout`, `.explorer`, `.session`,
   `.dialogs`, `.files`, `.shortcuts`, `.wire`, and `.documents` (`create`,
-  `closeWhere`, `previews.register`). `options.documents[store]` holds a
-  store's hooks, including `kinds()`, the marks `+` offers now.
+  `closeWhere`, `markdown`, `previews.register`). `options.documents[store]`
+  holds a store's hooks, including `kinds()`, the marks `+` offers now,
+  and `previewing(on, tab)`.
 - **`createAceEditorAdapter(host, {assets, mode, platform, label, …})`** —
   an absolute-offset editor API. The runtime itself calls `setTheme`,
   `refresh`, `isFocused` and `setMode`.
-- **Wire** — four POST operations (`browse`, `load`, `save`, `delete`),
+- **Wire** — five POST operations (`browse`, `load`, `save`, `delete`,
+  and `markdown` when the policy renders, through `urui-markdown`),
   `{kind}` substituted into the route, `%header` or `%body` transport, and
   a `409` that prompts a confirm and retries once with the overwrite flag.
 - **Storage** — one localStorage record keyed by `storageKey` and

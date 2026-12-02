@@ -29,6 +29,8 @@ desk/
     urui-ace.hoon      $ace-spec -> the Ace loader script
     urui-files.hoon    the server half of the json file wire (Clay)
     urui-http.hoon     asset lookup and eyre response helpers
+    urui-markdown.hoon Markdown previews: parse, then an allowlist
+    markdown.hoon      vendored parser (with sur/markdown.hoon), below
   mar/                 js, txt: what the desk needs to ingest the assets
   web/ace/             the single Ace vendoring point
   tests/lib/           unit tests, run inside a staged desk
@@ -122,6 +124,7 @@ smallest.
 | `desk/sur/urui.hoon`, `desk/lib/urui-*.hoon` | urui | synced regular files |
 | `desk/tests/lib/urui-*.hoon` | urui | synced suites for those libraries |
 | `desk/web/ace/` shared assets | urui | synced regular files |
+| `desk/lib/markdown.hoon`, `desk/sur/markdown.hoon` | vendored in urui | synced regular files |
 | `tests/browser/doubles/`, Ace shortcut inventory | urui | synced test support |
 | `.urui-sync.json` | sync tool | generated: urui revision and checksums |
 | consumer app/lib/tests, modes, manifests | consumer | never overwritten |
@@ -167,8 +170,14 @@ Copy the consumer's `desk/` directly into its mounted desk and `|commit`.
 ## Testing
 
 urui is tested through `%urui-fixture`, a disposable consumer that uses every
-part of the contract and none of any real application's vocabulary, and
-`urui-fixture-docs`, the smallest document-store consumer.
+part of the contract and none of any real application's vocabulary,
+`urui-fixture-docs`, the smallest document-store consumer, and
+`urui-fixture-live`, one store previewing live in the result pane.
+
+`desk/lib/markdown.hoon` and `desk/sur/markdown.hoon` are vendored from
+[tinnus-napbus/urbit-markdown](https://github.com/tinnus-napbus/urbit-markdown)
+commit `75f6922e7d` (2026-07-23), rewrapped to 80 columns; parser and
+renderer behaviour are unchanged. Only `urui-markdown` imports them.
 
 The harness has four layers: `/tests/lib` exercises pure Hoon libraries;
 `%urui-fixture` proves the assembled desk and Gall boundary; Node doubles

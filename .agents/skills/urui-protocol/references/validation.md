@@ -24,7 +24,7 @@ desk.
 | Command | Covers |
 | --- | --- |
 | `node bin/hoon-test.js <root> desk/tests/lib/<suite>.hoon` | one Hoon suite through `vere eval`, no ship; `<root>` is urui itself or a consumer checkout with the `desk/lib` layout; a suite that uses `/*` needs a ship |
-| `tests/browser/run.sh` (`npm run test:browser`) | purity check; the `urui-fixture-web` bundle's core tests and 11 shell scenarios; the `documents` scenario against `urui-fixture-docs`; the Ace config test |
+| `tests/browser/run.sh` (`npm run test:browser`) | purity check; the `urui-fixture-web` bundle's core tests and 13 shell scenarios; the 8 `documents` scenarios against `urui-fixture-docs`; the `live` scenario against `urui-fixture-live`; the Ace config test |
 | `tests/browser/run-real.sh` (`npm run test:browser:real`) | the Chromium suite against `urui-fixture-web`, served by `tests/browser/serve-app.js` with a Playwright double of the file wire (`real/fixtures/backend.js`) |
 | `bin/check-purity.sh` (`npm run test:purity`) | rejects consumer vocabulary under `desk/` |
 | `bin/sync.sh --dest <consumer>` | copies the shared files in and records their hashes |
@@ -40,6 +40,7 @@ desk.
 | `urui-css.hoon` | `desk/tests/lib/urui-css.hoon`, then a real-browser run for layout or theme |
 | `urui-js.hoon` | `node --check`, `desk/tests/lib/urui-js.hoon`, the doubles suite, then Chromium for focus, Ace, dialogs, or drag behaviour |
 | `++documents` | the `documents` scenario first; then the real suite, which drives two stores through the file wire |
+| a live preview or the `markdown` op | the `live` scenario (`document-live`), then `tests/lib/urui-files.hoon` and `tests/lib/urui-markdown.hoon` |
 | `urui-files.hoon` | `desk/tests/lib/urui-files.hoon` (pure arms, no ship); a consumer agent's route tests; the verified-write path needs a ship for a true round trip |
 | `urui-ace.hoon` / `urui-http.hoon` | their Hoon suites |
 | a persisted slot | the doubles `runtime` and `documents` scenarios, then a real reload: write, reload, confirm restoration |

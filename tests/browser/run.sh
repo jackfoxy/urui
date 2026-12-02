@@ -44,4 +44,17 @@ node -e '
 ' "$ROOT/tests/browser/serve-app.js" "$DOCS_JS"
 node --check "$DOCS_JS"
 node "$ROOT/tests/browser/run-scenarios.js" "$DOCS_JS" documents
+
+# Live previews run against a fixture whose one store is live.
+LIVE_JS="$DOCS_WORK/live.js"
+node -e '
+  const {compileFixture} = require(process.argv[1]);
+  const fs = require("node:fs");
+  compileFixture("urui-fixture-live")
+    .then((a) => fs.writeFileSync(process.argv[2], a.javascript))
+    .catch((cause) => { console.error(String(cause.message || cause));
+      process.exit(1); });
+' "$ROOT/tests/browser/serve-app.js" "$LIVE_JS"
+node --check "$LIVE_JS"
+node "$ROOT/tests/browser/run-scenarios.js" "$LIVE_JS" live
 node --test "$ROOT/tests/browser/ace-config.test.js"

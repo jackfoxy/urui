@@ -82,6 +82,7 @@
               share=`['text' 12.288 16.384]
               kinds=~
               modes=~
+              live=|
           ==
           :*  name=%note
               noun='Note'
@@ -94,6 +95,7 @@
               share=~
               kinds=~
               modes=~
+              live=|
           ==
       ==
       ~[[%text-files %text ~] [%note-files %note ~]]

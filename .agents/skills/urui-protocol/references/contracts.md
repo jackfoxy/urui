@@ -76,7 +76,7 @@ the context menu's Delete is disabled.
 
 `$files` = `[url stores trees]`. `url` is the one POST route of the file wire.
 
-`$store` = `[name noun untitled starter roots preview actions refs share kinds modes]`:
+`$store` = `[name noun untitled starter roots preview actions refs share kinds modes live]`:
 
 | Field | Used for |
 | --- | --- |
@@ -91,6 +91,7 @@ the context menu's Delete is disabled.
 | `share` | `` `[param max param-max] ``: a url parameter carrying one shared draft |
 | `kinds` | `(list draft-kind)`, `[mark label starter]`: what `+` makes. With two or more available, `+` opens `#document-kind-menu` listing their labels; with one, it makes that one at once; with `~`, a draft of `starter` at the store's first mark |
 | `modes` | `(list [mark mode])`: the Ace mode for a tab of that mark; a mark not listed keeps the `%panel` host's mode |
+| `live` | previews the active tab in the result pane's `#live-preview` as it is typed, over the app's content there, whenever its mark has a previewer (§11) |
 
 `$root` = `[scope marks ext save]`. A path is its segments relative to the
 file root, ending in its mark; it belongs to the root whose `scope` prefixes
@@ -125,6 +126,7 @@ the last `hash` it received as `base` and never computes one.
 | load | `{op, path}` | `{ok: true, text, hash}`, plus `readonly: true` when the file may not be written |
 | save | `{op, path, text, base, overwrite}` | `{ok: true, hash}` |
 | delete | `{op, path, base}` | `{ok: true}` |
+| markdown | `{op, text}` | `{ok: true, html}`: sanitized HTML, only when the policy has `markdown` |
 
 Failure is `{ok: false, error: {code, message, retryable, details}}`:
 
@@ -133,11 +135,11 @@ Failure is `{ok: false, error: {code, message, retryable, details}}`:
 | `bad-request` | 400 (405 + `allow: POST` for a non-POST) | malformed json, unknown op, ill-typed field |
 | `unsupported-media` | 415 | not `application/json` |
 | `invalid-path` | 400 | bad segment, or a scope/mark the policy does not admit; a `save` into a `save=|` root |
-| `payload-too-large` | 413 | body over `max-bytes` |
+| `payload-too-large` | 413 | body over `max-bytes`; Markdown over 64 KiB (`markdown-limit`) |
 | `not-found` | 404 | load or delete of a missing file |
 | `exists` | 409 | save to an existing file with no `base` and no `overwrite` |
 | `changed` | 409 | `base` differs from the stored hash, no `overwrite` |
-| `unprocessable` | 422 | text does not convert to the mark |
+| `unprocessable` | 422 | text does not convert to the mark; Markdown that does not render |
 | `read-only` | 403 | a save or delete of a `%view` file, a file read through `view`, or a location `locate` marks unwritable |
 | `unavailable` | 503 | another save or delete is in flight |
 | `timeout` | 504 | Clay did not confirm in time |
@@ -158,11 +160,19 @@ case. It must map a path's children to its location's children (browse
 relies on it). An unwritable location loads `readonly` and refuses
 changes; `locate`'s own failure is answered as given.
 
+`markdown` (`(unit [limit=@dr render=$-(@t (unit @t))])`) answers the
+`markdown` op: `render` under a `%jinx` CPU bound of `limit`, a crash or `~`
+refused 422. With `~`, the op is refused as unknown. `lib/urui-markdown.hoon`
+supplies `render` (the vendored `lib/markdown` and `sur/markdown` parser, then
+an allowlist of tags, attributes and http(s), mailto or relative URLs); it is
+a separate import so an app that renders no Markdown does not build the
+parser: `policy(markdown `[~s10 render:umd])`.
+
 `lib/urui-files.hoon` public arms:
 
 | Arm | Sample | Product |
 | --- | --- | --- |
-| `make-policy` | `[files root strict]` | `policy`: the stores' roots, stock codecs (`wain` txt/csv/tab, `cord` html/svg, `mime` md, `json`), `verify=&`, `timeout=~s10`, `max-bytes=1.048.576`, `fallback=~`, `locate=~`, `view=~`; adjust the product for the rest |
+| `make-policy` | `[files root strict]` | `policy`: the stores' roots, stock codecs (`wain` txt/csv/tab, `cord` html/svg, `mime` md, `json`), `verify=&`, `timeout=~s10`, `max-bytes=1.048.576`, `fallback=~`, `locate=~`, `view=~`, `markdown=~`; adjust the product for the rest |
 | `resolve` | `[policy bowl rel]` | `(each location failure)`: `locate`'s answer, or `rel` under `root` on our desk at now |
 | `handle` | `[policy bowl eyre-id req current=(unit pending)]` | `outcome` = `[cards next=(unit pending)]` |
 | `write` | `[policy bowl eyre-id rel text overwrite current]` | `outcome`; an app-computed save, allowed into `save=|` roots |
@@ -252,6 +262,7 @@ event.
 | `{pane}-{level}-tabs` | `++tab-strip`, `++views-strip` | that level never renders (guarded) |
 | `{view}-tab` / `-panel` / `-tree` | `++explorer-tabs`, `++explorer-panels` | that view or tree silently does nothing |
 | `{store}-{action}`, `{store}-display`, `{store}-preview`, `{host}-load-error` | `++store-actions`, `++store-hosts` | that action or display is not wired |
+| `#live-preview` | `++panel-band`, in the result pane's panel when a store is `live` | no live preview |
 | `#urui-file-dialog…`, `#urui-confirm…`, `#urui-toast…` | `++document-dialogs` | the file dialog resolves `null`; confirm falls back to `window.confirm`; notices are dropped |
 | `#settings`, `#settings-modal`, `#close-settings`, `#theme` | `++frame-settings`, `++settings-modal` | settings never open |
 | `#help-panel`, `#close-help` | `++help-panel` | help arms throw |
@@ -324,10 +335,10 @@ and files are `runtime.documents`, not these.
 | `onResize()` | `wire` | on window resize, before editors refresh |
 | `panes` | panes banner | `onSelect`, `onAdd`, `onClose`, `onRendered` |
 | `refs[kind]` | references banner | app reference kinds: `create(payload)`, `render(panel, ref)`, `validate(data)`, `persist` |
-| `documents[store]` | `++documents` | `fields.defaults(init)`, `fields.validate(saved, tab, ids)`, `activate(tab, choices)`, `afterActivate(tab, choices)`, `loaded(tab)`, `saved(tab)`, `kinds()` (the marks of the store's `kinds` `+` offers now; all when it answers anything but an array) |
+| `documents[store]` | `++documents` | `fields.defaults(init)`, `fields.validate(saved, tab, ids)`, `activate(tab, choices)`, `afterActivate(tab, choices)`, `loaded(tab)`, `saved(tab)`, `kinds()` (the marks of the store's `kinds` `+` offers now; all when it answers anything but an array), `previewing(on, tab)` (a `live` store: after each change of tab or of whether the live preview shows) |
 | `contextMenu` | the file context menu banner | `items: [{id, label, title, danger}]` appended between Open and Delete as `#file-context-{id}`; `state(target)` → `{[id]: {hidden, disabled}}` for any item, `open` and `delete` included, on every open; `select(id, target)` |
 | `onFile({store, op, phase, path, error})` | `++documents` | reports each file operation; urui already shows the feedback |
-| `transport` | `++documents` | `{browse, load, save, remove}` replacing the json wire, for tests |
+| `transport` | `++documents` | `{browse, load, save, remove}` replacing the json wire, for tests; optional `markdown(text)` answering HTML |
 | `acePlatform` | `docMount` | pins Ace's keyboard platform for the editors urui mounts |
 | `session` | persistence banner | `read(key)`, `validate(key, raw)` for `%app` slots |
 | `shortcuts` | shortcuts banner | `preview(event)`, `onKeydown(event)` |
@@ -344,9 +355,11 @@ label, fields})`, `select(store, id, choices)`, `close`,
 about unsaved ones; answers how many closed), `open(store, path?)`,
 `save(store, {as})`, `remove`, `dirty`, `addRef`, `editor(store)`,
 `pickPath({store, scope, title, extra, mark, value})`,
-`previews.register(mark, factory)`, `previews.get(mark)`,
+`markdown(text)` (a promise of the file wire's rendered HTML: shared by exact
+text, the eight most recent kept, refused over 64 KiB, and never asked again
+after a 400), `previews.register(mark, factory)`, `previews.get(mark)`,
 `trees.refresh(view?)`,
-`trees.show(view)`. urui registers `md` and `html` previewers itself.
+`trees.show(view)`. urui registers `md`, `html` and `txt` previewers itself.
 
 A draft made with `mark` keeps it, when one of the store's roots admits that
 mark; otherwise the mark is dropped. The draft's previewer, Ace mode (by the
@@ -354,13 +367,27 @@ store's `modes`), the save dialog's starting format and its first save all
 follow it, and a session restore keeps it. Without `text`, a draft of a
 declared kind starts with that kind's `starter`.
 
-A previewer is a factory, not an object: `factory({host, store})` mounts
-one instance into that store's `{store}-preview` host and returns
-`{show(tab), hide(), dispose()}`. Each store gets its own instance per mark,
-built on first show, so two stores previewing one mark never share DOM.
-`factory.render(panel, text)` draws a reference. Registering a mark again
-disposes all of its instances and rebuilds the ones on screen. Anything
-but a function throws a `TypeError`.
+A previewer is a factory, not an object: `factory({host, store, live})`
+mounts one instance into that store's `{store}-preview` host, or into
+`#live-preview` with `live: true`, and returns `{show(tab), hide(),
+dispose()}`, plus an optional `update(tab, text)` for live edits. Each store
+gets its own instance per mark and host, built on first show, so two stores
+previewing one mark never share DOM. `factory.render(panel, text)` draws a
+reference; `factory.title` heads a live preview (default Preview);
+`factory.toggle = false` keeps it out of the source/preview toggle (the
+built-in `txt` previewer is live only). Registering a mark again disposes
+all of its instances and rebuilds the ones on screen. Anything but a
+function throws a `TypeError`.
+
+A `live` store's active tab previews in `#live-preview` whenever its mark
+has a previewer. While it shows, the result pane's panel band has
+`.live-previewing`, which hides its other children, and the pane's
+`.pane-title` reads the factory's `title`; both revert when it stops. Edits
+reach `update(tab, text)`, else `show(tab)`, after `limits.renderDebounce`.
+The built-in `md` previewer renders live through `documents.markdown`,
+keeping what it shows until the answer and drawing its own small Markdown
+when the wire refuses; in a store's own preview host and in references it
+draws its own Markdown at once. Server HTML links open in a new tab.
 
 `open` and `save` never apply a late response over newer state. Opens of
 one store and path run one at a time. A reload whose tab was edited while
