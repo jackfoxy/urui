@@ -80,6 +80,8 @@
               actions=~[%open %save %save-as %ref %browse]
               refs=&
               share=`['text' 12.288 16.384]
+              kinds=~
+              modes=~
           ==
           :*  name=%note
               noun='Note'
@@ -90,6 +92,8 @@
               actions=~[%open %save %save-as %copy %ref %browse]
               refs=&
               share=~
+              kinds=~
+              modes=~
           ==
       ==
       ~[[%text-files %text ~] [%note-files %note ~]]

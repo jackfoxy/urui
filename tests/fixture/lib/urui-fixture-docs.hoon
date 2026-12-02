@@ -4,8 +4,9 @@
 ::  $doc-kind, one store with a root the user saves into and a root only
 ::  the application writes, one tree, and every file action.  A second
 ::  store, `memo`, previews the same mark in the result pane, so two
-::  stores show one previewer side by side.  Named after nothing real,
-::  like urui-fixture-web beside it.
+::  stores show one previewer side by side.  `page` makes two kinds of
+::  document, Markdown and text, the second in its own Ace mode.  Named
+::  after nothing real, like urui-fixture-web beside it.
 ::
 /-  urui
 /+  shell=urui-shell, ucss=urui-css, ujs=urui-js
@@ -28,6 +29,8 @@
               actions=~[%open %save %save-as %copy %ref %browse]
               refs=&
               share=`['page' 12.288 16.384]
+              kinds=~[[%md 'Markdown' '# New page'] [%txt 'Text' 'notes']]
+              modes=~[[%txt 'ace/mode/plain_text']]
           ==
           :*  name=%memo
               noun='Memo'
@@ -38,6 +41,8 @@
               actions=~
               refs=|
               share=~
+              kinds=~
+              modes=~
       ==  ==
       ~[[view=%page-files store=%page scopes=~]]
   ==
@@ -242,7 +247,10 @@
   ^-  @t
   '''
   (() => {
-    const runtime = window.urui.runtime({});
+    //  `uruiDocsKinds`, when a scenario sets it, narrows `page`'s kinds
+    const runtime = window.urui.runtime({documents: {page: {
+      kinds: () => window.uruiDocsKinds
+    }}});
     runtime.wire();
     runtime.session.load();
     runtime.documents.start();

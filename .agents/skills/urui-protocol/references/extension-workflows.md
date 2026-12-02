@@ -55,6 +55,7 @@ A document kind is data, not code:
 | an action | the store's `actions` list — urui emits and wires `{store}-{action}` |
 | a previewer for a mark | `runtime.documents.previews.register(mark, factory)` in the consumer, where `factory({host, store})` returns `{show, hide, dispose}` and `factory.render(panel, text)` draws a reference; urui shows the view toggle for any tab whose mark has one |
 | domain reaction | `options.documents[store]`: `activate`, `afterActivate`, `loaded`, `saved`, and `fields` for app data on a tab |
+| several kinds of new document | the store's `kinds`, one `[mark label starter]` per kind, each mark admitted by a root; `options.documents[store].kinds()` to offer only some of them now; `modes` for an Ace mode per mark (the mode's script must be loaded) |
 
 **Hazards.** A store with no slots persists nothing. A `$tree` whose `view`
 is not a `%views` `fixed` name has no element to render into, silently. A

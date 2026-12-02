@@ -76,7 +76,7 @@ the context menu's Delete is disabled.
 
 `$files` = `[url stores trees]`. `url` is the one POST route of the file wire.
 
-`$store` = `[name noun untitled starter roots preview actions refs share]`:
+`$store` = `[name noun untitled starter roots preview actions refs share kinds modes]`:
 
 | Field | Used for |
 | --- | --- |
@@ -89,6 +89,8 @@ the context menu's Delete is disabled.
 | `actions` | which of `%open %save %save-as %copy %ref %browse` appear in the heading; `%copy` is always the copy icon |
 | `refs` | whether its tabs can become explorer references |
 | `share` | `` `[param max param-max] ``: a url parameter carrying one shared draft |
+| `kinds` | `(list draft-kind)`, `[mark label starter]`: what `+` makes. With two or more available, `+` opens `#document-kind-menu` listing their labels; with one, it makes that one at once; with `~`, a draft of `starter` at the store's first mark |
+| `modes` | `(list [mark mode])`: the Ace mode for a tab of that mark; a mark not listed keeps the `%panel` host's mode |
 
 `$root` = `[scope marks ext save]`. A path is its segments relative to the
 file root, ending in its mark; it belongs to the root whose `scope` prefixes
@@ -105,7 +107,9 @@ A path typed in the file dialog never keeps a dot in a segment: `.` separates
 like `/`, so `notes/plan.txt` is `notes/plan/txt`. A last segment naming one
 of the root's `marks`, or its `ext` (standing for its first mark), is the
 mark, and wins over the format picker; a `.suffix` naming neither is refused
-in the dialog. Otherwise the picker's mark, or the root's first, is appended.
+in the dialog. Otherwise the picker's mark is appended. The picker starts at
+the tab's mark where the root takes it, else at the root's first, and a
+hidden picker (`mark: false`, or one mark) appends that same mark.
 
 `$tree` = `[view store scopes]`: the explorer view whose `{view}-tree` holds
 it, and which roots it lists (`~` = all of the store's roots).
@@ -252,6 +256,7 @@ event.
 | `#settings`, `#settings-modal`, `#close-settings`, `#theme` | `++frame-settings`, `++settings-modal` | settings never open |
 | `#help-panel`, `#close-help` | `++help-panel` | help arms throw |
 | `#file-context-menu`, `#file-context-open`, `#file-context-delete` | `++context-menu` | guarded, menu disabled |
+| `#document-kind-menu` | `++kind-menu`; the runtime fills it and names it `New {noun}` on each open | `+` makes the first available kind at once |
 | `#help` | **consumer** toolbar | help never opens |
 | `#fallback-help-content`, `#docs-help-content`, `#docs-help-nav` | **consumer** help marl | docs nav silently absent |
 
@@ -319,7 +324,7 @@ and files are `runtime.documents`, not these.
 | `onResize()` | `wire` | on window resize, before editors refresh |
 | `panes` | panes banner | `onSelect`, `onAdd`, `onClose`, `onRendered` |
 | `refs[kind]` | references banner | app reference kinds: `create(payload)`, `render(panel, ref)`, `validate(data)`, `persist` |
-| `documents[store]` | `++documents` | `fields.defaults(init)`, `fields.validate(saved, tab, ids)`, `activate(tab, choices)`, `afterActivate(tab, choices)`, `loaded(tab)`, `saved(tab)` |
+| `documents[store]` | `++documents` | `fields.defaults(init)`, `fields.validate(saved, tab, ids)`, `activate(tab, choices)`, `afterActivate(tab, choices)`, `loaded(tab)`, `saved(tab)`, `kinds()` (the marks of the store's `kinds` `+` offers now; all when it answers anything but an array) |
 | `contextMenu` | the file context menu banner | `items: [{id, label, title, danger}]` appended between Open and Delete as `#file-context-{id}`; `state(target)` → `{[id]: {hidden, disabled}}` for any item, `open` and `delete` included, on every open; `select(id, target)` |
 | `onFile({store, op, phase, path, error})` | `++documents` | reports each file operation; urui already shows the feedback |
 | `transport` | `++documents` | `{browse, load, save, remove}` replacing the json wire, for tests |
@@ -333,13 +338,21 @@ and files are `runtime.documents`, not these.
 ## 11. `runtime.documents` and the returned object
 
 `runtime.documents`: `start`, `list`, `active`, `get`, `create(store, {text,
-path, label, clean, fields, activate, focus})`, `update(store, id, {text,
-label, fields})`, `select(store, id, choices)`, `close`, `open(store, path?)`,
+path, label, clean, fields, activate, focus, mark})`, `update(store, id, {text,
+label, fields})`, `select(store, id, choices)`, `close`,
+`closeWhere(store, predicate)` (closes each tab `predicate` names, asking
+about unsaved ones; answers how many closed), `open(store, path?)`,
 `save(store, {as})`, `remove`, `dirty`, `addRef`, `editor(store)`,
 `pickPath({store, scope, title, extra, mark, value})`,
 `previews.register(mark, factory)`, `previews.get(mark)`,
 `trees.refresh(view?)`,
 `trees.show(view)`. urui registers `md` and `html` previewers itself.
+
+A draft made with `mark` keeps it, when one of the store's roots admits that
+mark; otherwise the mark is dropped. The draft's previewer, Ace mode (by the
+store's `modes`), the save dialog's starting format and its first save all
+follow it, and a session restore keeps it. Without `text`, a draft of a
+declared kind starts with that kind's `starter`.
 
 A previewer is a factory, not an object: `factory({host, store})` mounts
 one instance into that store's `{store}-preview` host and returns
@@ -401,7 +414,8 @@ shows `{host}-load-error`, and uses a stand-in so tabs keep working.
 The adapter returns `getSource`, `setSource`, `replaceRange`, `getSelection`,
 `setSelection`, `selectRange`, `offsetToPosition`, `positionToOffset`,
 `focus`, `onChange` (returns an unsubscribe), `isFocused`, `setDiagnostic`,
-`setTheme`, `setKeybindings`, `setReadOnly`, `refresh`.
+`setTheme`, `setKeybindings`, `setReadOnly`, `setMode(mode)` (an absent
+mode is the one the adapter was made with), `refresh`.
 
 `setSource(source, {history, selection, notify})`: `history` is `undoable`
 (default) or `reset`; any other value throws. A mutation suppresses Ace's own
