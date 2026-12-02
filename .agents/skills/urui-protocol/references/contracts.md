@@ -366,6 +366,9 @@ about unsaved ones; answers how many closed), `open(store, path?)`,
 `markdown(text)` (a promise of the file wire's rendered HTML: shared by exact
 text, the eight most recent kept, refused over 64 KiB, and never asked again
 after a 400), `previews.register(mark, factory)`, `previews.get(mark)`,
+`previews.refresh(store)` (shows the store's previews of its active tab again,
+for a change urui does not see, such as the app's own state; urui redraws
+after a save itself),
 `trees.refresh(view?)`,
 `trees.show(view)`. urui registers `md`, `html` and `txt` previewers itself.
 

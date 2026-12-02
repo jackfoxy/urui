@@ -105,6 +105,10 @@ module.exports = async (env) => {
   assert.equal(view('text-view').textContent, 'plain');
   await settle();
   assert.equal(view('text-view').textContent, 'more plain');
+  //  what urui does not see change is drawn again on request
+  docs.active('note').text = 'changed elsewhere';
+  docs.previews.refresh('note');
+  assert.equal(view('text-view').textContent, 'changed elsewhere');
 
   // ---- a hoon tab has no previewer: the app's content shows ------------
   docs.create('note', {focus: true, mark: 'hoon'});
