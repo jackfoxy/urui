@@ -10,11 +10,17 @@ Line references to graph-viz are against its `dev` branch.
 
 ## API surface
 
-- **Hoon data contract** — `desk/sur/urui.hoon`: `$app-config` (identity,
-  kinds, endpoints, limits, slots, shortcuts, statuses, docs-root,
-  share-param, permanent-views, ace-spec) and `$shell-spec` (= app-config
-  plus the `brand`, `toolbar`, `areas`, `help`, `dialogs`, `styles`, and
-  `scripts` marl slots).
+- **Hoon data contract** — `desk/sur/urui.hoon`: `$app-config` (`app-id`,
+  `limits`, `slots`, `shortcuts`, `statuses`, `docs-root`, `ace-spec`,
+  `layout`, `collapse`, `files`, `tips`) and `$shell-spec` (= app-config
+  plus the three `panes` and the `brand`, `toolbar`, `help`, `dialogs`,
+  `styles`, `scripts`, `head` and `settings` slots).
+- **Documents** — `files` in `$app-config` turns on the document module:
+  one POST `url` for the file wire, its `trees`, and its `stores`. A
+  `$store` names its `roots` (scope and marks), `actions`, `preview`,
+  `refs` and `share`; `kinds` lists the kinds of new document `+` makes
+  (a menu when two or more are available) and `modes` sets the Ace mode
+  by mark. A draft keeps its kind's mark until it is saved.
 - **Emitted JSON** — `urui-config.hoon` turns that into
   `window.URUI_CONFIG` with camelCase keys; a `(unit)` becomes `null` and a
   `@ud` becomes a number with `scot`'s dots stripped. The json key names,
@@ -36,10 +42,12 @@ Line references to graph-viz are against its `dev` branch.
   tree, session persistence, Clay requests, shortcut dispatch, theme,
   layout, and dialogs. It returns a large **unfrozen, internal** object:
   `runtime.tabs`, `.panes`, `.theme`, `.layout`, `.explorer`, `.session`,
-  `.dialogs`, `.files`, `.shortcuts`, `.wire`.
+  `.dialogs`, `.files`, `.shortcuts`, `.wire`, and `.documents` (`create`,
+  `closeWhere`, `previews.register`). `options.documents[store]` holds a
+  store's hooks, including `kinds()`, the marks `+` offers now.
 - **`createAceEditorAdapter(host, {assets, mode, platform, label, …})`** —
-  an absolute-offset editor API. `setTheme`, `refresh`, and `isFocused` are
-  the three the runtime itself calls.
+  an absolute-offset editor API. The runtime itself calls `setTheme`,
+  `refresh`, `isFocused` and `setMode`.
 - **Wire** — four POST operations (`browse`, `load`, `save`, `delete`),
   `{kind}` substituted into the route, `%header` or `%body` transport, and
   a `409` that prompts a confirm and retries once with the overwrite flag.
