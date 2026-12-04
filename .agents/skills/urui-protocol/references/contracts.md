@@ -222,9 +222,13 @@ containing `.` writes a nested object (`preferences.theme`).
 | `%record` | — | `paneBands`, `panePaths`, `fileTrees` (folded directories); anything else round-trips unvalidated |
 
 A stored store tab is `{id, path, draft, text, clean, hash, selection,
-display, ...app fields}`; its label is always derived. A reference is
-`{id, kind, parentId, label, data}`; a ref kind with `persist: false` is not
-saved.
+display, ...app fields}`; its label is always derived. A docs tab is
+`{id, title, path, scroll?}` and a reference `{id, kind, parentId, label,
+data, scroll?}`; a ref kind with `persist: false` is not saved. `scroll` is
+`[top, left]` in pixels, absent at the origin: read as the tab is left,
+closed, collapsed or saved, and put back when it shows and, for a docs
+tab, when its frame loads the same path (a load of any other path is a
+navigation and drops it).
 
 Restoration order inside `loadSession`: store tabs → docs tabs → ref tabs →
 everything else → `applySession` (urui's keys only) → return the record.
