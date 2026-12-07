@@ -1,7 +1,6 @@
 # Vendored Ace runtime
 
-urui vendors `ace-builds` 1.44.0 from the package's
-`src-noconflict` build. The npm tarball integrity is:
+urui vendors `ace-builds` 1.44.0 from the package's `src-noconflict` build. The npm tarball integrity is:
 
 ```text
 sha512-PFNMSYqFdEUkul2Ntud0HvA09AgY+F1ag0UYdpMH60wNI/qOA8cB8tlTgoALMEwIdUPJK2CjrIQ7OnbiSS/ugQ==
@@ -9,9 +8,7 @@ sha512-PFNMSYqFdEUkul2Ntud0HvA09AgY+F1ag0UYdpMH60wNI/qOA8cB8tlTgoALMEwIdUPJK2Cjr
 
 Upstream: <https://github.com/ajaxorg/ace-builds/tree/v1.44.0>
 
-JavaScript sources use `.js` inside the desk and Clay ingests them with the
-desk's `%js` mark. The non-minified build keeps every logical line below 32 KiB
-for compatibility with Clay's JavaScript ingestion path.
+JavaScript sources use `.js` inside the desk and Clay ingests them with the desk's `%js` mark. The non-minified build keeps every logical line below 32 KiB for compatibility with Clay's JavaScript ingestion path.
 
 The vendored runtime is limited to:
 
@@ -19,29 +16,19 @@ The vendored runtime is limited to:
 - `theme-github.js`: light application theme;
 - `theme-monokai.js`: dark application theme;
 - `ext-searchbox.js`: find and replace UI used by Ace defaults;
-- `ext-settings-menu.js`: settings UI used by `Ctrl-,`, served using Ace's
-  upstream `ext-settings_menu.js` URL;
+- `ext-settings-menu.js`: settings UI used by `Ctrl-,`, served using Ace's upstream `ext-settings_menu.js` URL;
 - `ext-prompt.js`: command palette used by `F1`;
 - `ext-beautify.js`: command used by `Ctrl-Shift-B`;
-- `keybinding-vim.js`: the Vim keymap the Settings modal selects, loaded
-  lazily by Ace from `basePath` the first time a consumer switches to it;
+- `keybinding-vim.js`: the Vim keymap the Settings modal selects, loaded lazily by Ace from `basePath` the first time a consumer switches to it;
 - `license.txt`: upstream BSD-3-Clause license.
 
-No worker, language mode, source map, or snippet is shipped here, and Vim is
-the only alternate keybinding. Consumers keep their language modes beside
-these synced files. The generic text mode is built into Ace. Configure each
-editor session from the consumer's worker policy.
+No worker, language mode, source map, or snippet is shipped here, and Vim is the only alternate keybinding. Consumers keep their language modes beside these synced files. The generic text mode is built into Ace. Configure each editor session from the consumer's worker policy.
 
-`urui-ace.hoon ++config-js` generates each consumer's module paths and
-loader configuration. Consumers serve that cord at their own configuration
-URL and import the vendored files through explicit Ford imports.
+`urui-ace.hoon ++config-js` generates each consumer's module paths and loader configuration. Consumers serve that cord at their own configuration URL and import the vendored files through explicit Ford imports.
 
-These ten files are the canonical source for manual `bin/sync.sh` copies.
-Application modes and generated configuration are not part of the sync
-manifest. Do not modify a consumer copy of a managed file.
+These ten files are the canonical source for manual `bin/sync.sh` copies. Application modes and generated configuration are not part of the sync manifest. Do not modify a consumer copy of a managed file.
 
-Trailing whitespace is stripped from the upstream JavaScript so desk diff
-checks remain clean. The checked-in SHA-256 hashes are:
+Trailing whitespace is stripped from the upstream JavaScript so desk diff checks remain clean. The checked-in SHA-256 hashes are:
 
 ```text
 d084df9052068e8b2d67ec692628005720370b43c26be7a81d86d4e92ce17297  ace.js

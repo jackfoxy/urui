@@ -1,8 +1,6 @@
 # Contract inventory
 
-Column key: **Hoon** = the mold field in `sur/urui.hoon`; **json** = the key
-`lib/urui-config.hoon` emits; **read by** = the function or banner in
-`lib/urui-js.hoon` (or the arm in another lib) that consumes it.
+Column key: **Hoon** = the mold field in `sur/urui.hoon`; **json** = the key `lib/urui-config.hoon` emits; **read by** = the function or banner in `lib/urui-js.hoon` (or the arm in another lib) that consumes it.
 
 ## 1. `$app-config`
 
@@ -24,28 +22,17 @@ Column key: **Hoon** = the mold field in `sur/urui.hoon`; **json** = the key
 | `files` | `files` | `++files-json` (`~` → null) | `++documents` | §3; `~` turns the documents module off |
 | `tips` | `tips` (object, key → text) | `++config-json` | tooltips banner: `tip`, `applyTips` | replaces urui's default tooltips, by the keys in §8a |
 
-Also emitted, from the `$shell-spec` rather than `$app-config`: `panes`
-(`++panes-json`, §2) and `permanentViews` (`++permanent-views`: the `fixed`
-list of the first `%views` level in the reference pane).
+Also emitted, from the `$shell-spec` rather than `$app-config`: `panes` (`++panes-json`, §2) and `permanentViews` (`++permanent-views`: the `fixed` list of the first `%views` level in the reference pane).
 
-`++number` emits `@ud` with `scot`'s dot separators stripped. A `(unit @t)`
-becomes json `null`, never an empty string.
+`++number` emits `@ud` with `scot`'s dot separators stripped. A `(unit @t)` becomes json `null`, never an empty string.
 
-`statuses` is positional in one place: `++initial-status:urui-shell` renders
-the **first** entry's label in the editor pane and the **third** in every
-other pane.
+`statuses` is positional in one place: `++initial-status:urui-shell` renders the **first** entry's label in the editor pane and the **third** in every other pane.
 
 ## 2. Panes, bands, and tab levels
 
-`$shell-spec.panes` is `[reference editor result]`, each a `$pane`:
-`role` (becomes `data-role`; the runtime finds panes by it), `id`, `label`,
-`mode` (`%read-only` forbids `+`, close, and file writes whatever a level
-says), `kind` (names the pane for `{kind}-source-heading`), and `bands`.
+`$shell-spec.panes` is `[reference editor result]`, each a `$pane`: `role` (becomes `data-role`; the runtime finds panes by it), `id`, `label`, `mode` (`%read-only` forbids `+`, close, and file writes whatever a level says), `kind` (names the pane for `{kind}-source-heading`), and `bands`.
 
-A `$band` is `[name reveal item]`. Band order is the layout: a `%heading`
-before the `%tabs` band sits above the tabs. `reveal.key` persists the
-band's open state in the `paneBands` slot; `key=~` pins it open with no
-toggle.
+A `$band` is `[name reveal item]`. Band order is the layout: a `%heading` before the `%tabs` band sits above the tabs. `reveal.key` persists the band's open state in the `paneBands` slot; `key=~` pins it open with no toggle.
 
 | `$band-item` | Emits |
 | --- | --- |
@@ -64,13 +51,7 @@ toggle.
 | `%fixed` | exactly `fixed` |
 | `%dynamic` | whatever `runtime.panes.set(pane, level, tabs)` was last given for that parent path |
 
-`$editor` is `[id label mode]`. `docMount` reads all three (empty `mode` →
-`ace-spec.mode`). Ace always wraps. A store's editor is read-only when its
-`%documents` level sits in a `%read-only` pane (every tab, drafts included)
-or its tab's root has no `save`; a read-only adapter refuses `replaceRange`.
-A store in a `%read-only` pane also refuses save, Save As, delete, and
-`documents.update` text changes; its Save and Save As controls are hidden and
-the context menu's Delete is disabled.
+`$editor` is `[id label mode]`. `docMount` reads all three (empty `mode` → `ace-spec.mode`). Ace always wraps. A store's editor is read-only when its `%documents` level sits in a `%read-only` pane (every tab, drafts included) or its tab's root has no `save`; a read-only adapter refuses `replaceRange`. A store in a `%read-only` pane also refuses save, Save As, delete, and `documents.update` text changes; its Save and Save As controls are hidden and the context menu's Delete is disabled.
 
 ## 3. `files`: stores, roots, trees
 
@@ -93,32 +74,17 @@ the context menu's Delete is disabled.
 | `modes` | `(list [mark mode])`: the Ace mode for a tab of that mark; a mark not listed keeps the `%panel` host's mode |
 | `live` | previews the active tab in the result pane's `#live-preview` as it is typed, over the app's content there, whenever its mark has a previewer (§11) |
 
-`$root` = `[scope marks ext save]`. A path is its segments relative to the
-file root, ending in its mark; it belongs to the root whose `scope` prefixes
-it and whose `marks` include its last segment. Labels are `{name}.{ext}`
-(`ext=~` shows the mark); clashes gain parent directories. `save=|` makes the
-root app-written: tabs from it are read-only in the editor, disable Save and
-Save As (by button, shortcut, and API alike), and the wire refuses a browser
-`save` there.
+`$root` = `[scope marks ext save]`. A path is its segments relative to the file root, ending in its mark; it belongs to the root whose `scope` prefixes it and whose `marks` include its last segment. Labels are `{name}.{ext}` (`ext=~` shows the mark); clashes gain parent directories. `save=|` makes the root app-written: tabs from it are read-only in the editor, disable Save and Save As (by button, shortcut, and API alike), and the wire refuses a browser `save` there.
 
-`marks=~` admits any mark: the dialog then needs a typed `.mark`, and the
-format picker stays hidden.
+`marks=~` admits any mark: the dialog then needs a typed `.mark`, and the format picker stays hidden.
 
-A path typed in the file dialog never keeps a dot in a segment: `.` separates
-like `/`, so `notes/plan.txt` is `notes/plan/txt`. A last segment naming one
-of the root's `marks`, or its `ext` (standing for its first mark), is the
-mark, and wins over the format picker; a `.suffix` naming neither is refused
-in the dialog. Otherwise the picker's mark is appended. The picker starts at
-the tab's mark where the root takes it, else at the root's first, and a
-hidden picker (`mark: false`, or one mark) appends that same mark.
+A path typed in the file dialog never keeps a dot in a segment: `.` separates like `/`, so `notes/plan.txt` is `notes/plan/txt`. A last segment naming one of the root's `marks`, or its `ext` (standing for its first mark), is the mark, and wins over the format picker; a `.suffix` naming neither is refused in the dialog. Otherwise the picker's mark is appended. The picker starts at the tab's mark where the root takes it, else at the root's first, and a hidden picker (`mark: false`, or one mark) appends that same mark.
 
-`$tree` = `[view store scopes]`: the explorer view whose `{view}-tree` holds
-it, and which roots it lists (`~` = all of the store's roots).
+`$tree` = `[view store scopes]`: the explorer view whose `{view}-tree` holds it, and which roots it lists (`~` = all of the store's roots).
 
 ## 4. The file wire and `urui-files`
 
-One POST, json body, `op` field. Paths are segment arrays; the client echoes
-the last `hash` it received as `base` and never computes one.
+One POST, json body, `op` field. Paths are segment arrays; the client echoes the last `hash` it received as `base` and never computes one.
 
 | op | Request | Success |
 | --- | --- | --- |
@@ -147,34 +113,13 @@ Failure is `{ok: false, error: {code, message, retryable, details}}`:
 
 The hash is `(scot %uv (shax text))` over the text a `load` would return.
 
-Codecs: `%wain`, `%cord`, `%json` are pure; `%mime` reads and writes text
-through the mark's own mime conversion on the file's desk (the mark must
-exist there; the expected read-back is its canonical text); `%text` reads a
-stored cord or wain alike, with no mark, and writes as `%mime` does, its
-expected read-back read the same way (md is a wain on `%base` and a cord
-where `%docs` serves it); `%view` is read-only, its text from `view`. A mark absent from `codecs` takes
-`fallback`. A file its codec cannot decode loads through `view` as
-read-only when `view` is set.
+Codecs: `%wain`, `%cord`, `%json` are pure; `%mime` reads and writes text through the mark's own mime conversion on the file's desk (the mark must exist there; the expected read-back is its canonical text); `%text` reads a stored cord or wain alike, with no mark, and writes as `%mime` does, its expected read-back read the same way (md is a wain on `%base` and a cord where `%docs` serves it); `%view` is read-only, its text from `view`. A mark absent from `codecs` takes `fallback`. A file its codec cannot decode loads through `view` as read-only when `view` is set.
 
-`locate` (`$-([bowl path] (each location failure))`, `location =
-[beak rel write]`) puts wire paths anywhere in clay: another desk, an old
-case. It must map a path's children to its location's children (browse
-relies on it). An unwritable location loads `readonly` and refuses
-changes; `locate`'s own failure is answered as given.
+`locate` (`$-([bowl path] (each location failure))`, `location = [beak rel write]`) puts wire paths anywhere in clay: another desk, an old case. It must map a path's children to its location's children (browse relies on it). An unwritable location loads `readonly` and refuses changes; `locate`'s own failure is answered as given.
 
-`admit` (`(unit $-([rel=path text=@t] (unit failure)))`) refuses a file by
-path and text: a `load` after it is read, a browser `save` before anything
-is read or written (`write`, the app's own save, is not asked). Build the
-policy per request so the gate can close over app state; to refuse a mark
-before Clay is asked, narrow the roots' `marks` in that policy instead.
+`admit` (`(unit $-([rel=path text=@t] (unit failure)))`) refuses a file by path and text: a `load` after it is read, a browser `save` before anything is read or written (`write`, the app's own save, is not asked). Build the policy per request so the gate can close over app state; to refuse a mark before Clay is asked, narrow the roots' `marks` in that policy instead.
 
-`markdown` (`(unit [limit=@dr render=$-(@t (unit @t))])`) answers the
-`markdown` op: `render` under a `%jinx` CPU bound of `limit`, a crash or `~`
-refused 422. With `~`, the op is refused as unknown. `lib/urui-markdown.hoon`
-supplies `render` (the vendored `lib/markdown` and `sur/markdown` parser, then
-an allowlist of tags, attributes and http(s), mailto or relative URLs); it is
-a separate import so an app that renders no Markdown does not build the
-parser: `policy(markdown `[~s10 render:umd])`.
+`markdown` (`(unit [limit=@dr render=$-(@t (unit @t))])`) answers the `markdown` op: `render` under a `%jinx` CPU bound of `limit`, a crash or `~` refused 422. With `~`, the op is refused as unknown. `lib/urui-markdown.hoon` supplies `render` (the vendored `lib/markdown` and `sur/markdown` parser, then an allowlist of tags, attributes and http(s), mailto or relative URLs); it is a separate import so an app that renders no Markdown does not build the parser: `policy(markdown `[~s10 render:umd])`.
 
 `lib/urui-files.hoon` public arms:
 
@@ -186,11 +131,7 @@ parser: `policy(markdown `[~s10 render:umd])`.
 | `write` | `[policy bowl eyre-id rel text overwrite current]` | `outcome`; an app-computed save, allowed into `save=|` roots |
 | `take` | `[policy bowl wire sign-arvo current]` | `(unit outcome)`; `~` for a wire that is not `/urui-files` |
 
-With `verify`, a save passes `%warp` then `%info` then a `%wait`, and answers
-only after Clay reads back the expected text (or times out). Text that would
-read back unchanged is answered at once. The agent keeps `(unit pending)` in
-state it does not persist, authenticates before `++handle`, and forwards
-every sign to `++take`.
+With `verify`, a save passes `%warp` then `%info` then a `%wait`, and answers only after Clay reads back the expected text (or times out). Text that would read back unchanged is answered at once. The agent keeps `(unit pending)` in state it does not persist, authenticates before `++handle`, and forwards every sign to `++take`.
 
 ## 5. `$limits`
 
@@ -205,8 +146,7 @@ every sign to `++take`.
 
 ## 6. Session record and slots
 
-One localStorage record: `{version: storageVersion, ...slots}`. A slot key
-containing `.` writes a nested object (`preferences.theme`).
+One localStorage record: `{version: storageVersion, ...slots}`. A slot key containing `.` writes a nested object (`preferences.theme`).
 
 | `owner` | Read on save | Validated on load |
 | --- | --- | --- |
@@ -221,28 +161,15 @@ containing `.` writes a nested object (`preferences.theme`).
 | `%scalar` | — | `paneWidth`, `paneHeight`, `explorerWidth`, `explorerOpen`, `resultOpen`, `explorerView`, `explorerOrder`, `preferences.theme`, `preferences.layout`, `preferences.keybindings` |
 | `%record` | — | `paneBands`, `panePaths`, `fileTrees` (folded directories); anything else round-trips unvalidated |
 
-A stored store tab is `{id, path, draft, text, clean, hash, selection,
-display, ...app fields}`; its label is always derived. A docs tab is
-`{id, title, path, scroll?}` and a reference `{id, kind, parentId, label,
-data, scroll?}`; a ref kind with `persist: false` is not saved. `scroll` is
-`[top, left]` in pixels, absent at the origin: read as the tab is left,
-closed, collapsed or saved, and put back when it shows and, for a docs
-tab, when its frame loads the same path (a load of any other path is a
-navigation and drops it).
+A stored store tab is `{id, path, draft, text, clean, hash, selection, display, ...app fields}`; its label is always derived. A docs tab is `{id, title, path, scroll?}` and a reference `{id, kind, parentId, label, data, scroll?}`; a ref kind with `persist: false` is not saved. `scroll` is `[top, left]` in pixels, absent at the origin: read as the tab is left, closed, collapsed or saved, and put back when it shows and, for a docs tab, when its frame loads the same path (a load of any other path is a navigation and drops it).
 
-Restoration order inside `loadSession`: store tabs → docs tabs → ref tabs →
-everything else → `applySession` (urui's keys only) → return the record.
+Restoration order inside `loadSession`: store tabs → docs tabs → ref tabs → everything else → `applySession` (urui's keys only) → return the record.
 
-A store tab restores whatever its size; only a non-string text or one with
-a null byte is dropped, and only that tab. A record of another `version` is
-discarded whole. A failed `saveSession` (storage full or disabled) shows one
-error toast per run of failures.
+A store tab restores whatever its size; only a non-string text or one with a null byte is dropped, and only that tab. A record of another `version` is discarded whole. A failed `saveSession` (storage full or disabled) shows one error toast per run of failures.
 
 ## 7. Shortcuts
 
-`config.shortcuts` entries are `[binding command when]`. The binding is
-lowercased and split on `-`: the last part is the key, `ctrl`/`meta` are one
-primary modifier, `shift` and `alt` must match exactly.
+`config.shortcuts` entries are `[binding command when]`. The binding is lowercased and split on `-`: the last part is the key, `ctrl`/`meta` are one primary modifier, `shift` and `alt` must match exactly.
 
 | `when` | True when |
 | --- | --- |
@@ -251,17 +178,7 @@ primary modifier, `shift` and `alt` must match exactly.
 | `%no-editor` | none does |
 | `%preview` | `options.shortcuts.preview(event)` returns true |
 
-Dispatch is capture-phase on `document`. Help, settings, the file dialog, and
-the confirm dialog are modals, ranked in that order with the confirm on top.
-While any is open, the top one takes Escape (closing only itself) and traps
-Tab; a key matching a binding is swallowed and its handler does not run;
-`onKeydown` does not run; every other key reaches the modal. The rest of
-`<body>` is inert, except `aria-live` regions such as the toast. Closing a
-modal gives focus back to what held it when it opened, or to its toggle.
-With no modal open, Escape closes the file context menu. A binding with no
-registered handler is skipped. If nothing matched and focus is not in an
-editor, `options.shortcuts.onKeydown(event)` runs; `true` consumes the
-event.
+Dispatch is capture-phase on `document`. Help, settings, the file dialog, and the confirm dialog are modals, ranked in that order with the confirm on top. While any is open, the top one takes Escape (closing only itself) and traps Tab; a key matching a binding is swallowed and its handler does not run; `onKeydown` does not run; every other key reaches the modal. The rest of `<body>` is inert, except `aria-live` regions such as the toast. Closing a modal gives focus back to what held it when it opened, or to its toggle. With no modal open, Escape closes the file context menu. A binding with no registered handler is skipped. If nothing matched and focus is not in an editor, `options.shortcuts.onKeydown(event)` runs; `true` consumes the event.
 
 ## 8. DOM ids the runtime queries
 
@@ -283,13 +200,11 @@ event.
 | `#help` | **consumer** toolbar | help never opens |
 | `#fallback-help-content`, `#docs-help-content`, `#docs-help-nav` | **consumer** help marl | docs nav silently absent |
 
-`options.elements` is merged over the map after the queries, so a consumer can
-supply or replace any node — including `editorStatus` / `resultStatus`.
+`options.elements` is merged over the map after the queries, so a consumer can supply or replace any node — including `editorStatus` / `resultStatus`.
 
 ## 8a. Tooltips and fullscreen
 
-Every button has a tooltip. urui's own carry a default, replaced by
-`app-config.tips` under these keys:
+Every button has a tooltip. urui's own carry a default, replaced by `app-config.tips` under these keys:
 
 | Key | Control | Default |
 | --- | --- | --- |
@@ -304,19 +219,9 @@ Every button has a tooltip. urui's own carry a default, replaced by
 | `{id}`, `{id}-exit` | a fullscreen toggle | "Expand {label} to fullscreen", "Return {label} to its pane" |
 | any other id | that element | its markup title |
 
-A tab, a tree file, a dialog entry, a band toggle, and a `+` control are
-titled by their own data: label, path, or `reveal.label`/`add`. A button that
-reaches the page with no title, a consumer's included, is titled from its
-`aria-label` or text and kept in step with them; a title anyone sets wins.
+A tab, a tree file, a dialog entry, a band toggle, and a `+` control are titled by their own data: label, path, or `reveal.label`/`add`. A button that reaches the page with no title, a consumer's included, is titled from its `aria-label` or text and kept in step with them; a title anyone sets wins.
 
-`(fullscreen-toggle:urui-shell id target label)` draws a button that expands
-the element whose id is `target` and back. The consumer places it, inside the
-target to keep it in reach. While expanded the target has `.is-fullscreen`,
-its `.fullscreen-only` descendants show, the toast moves inside it, and the
-editors refit; opening a urui modal leaves fullscreen first. A consumer reacts
-to the change on `document`'s `fullscreenchange`. Runtime:
-`runtime.fullscreen.toggle(button)`, `runtime.fullscreen.sync()`,
-`runtime.tip(key, fallback)`.
+`(fullscreen-toggle:urui-shell id target label)` draws a button that expands the element whose id is `target` and back. The consumer places it, inside the target to keep it in reach. While expanded the target has `.is-fullscreen`, its `.fullscreen-only` descendants show, the toast moves inside it, and the editors refit; opening a urui modal leaves fullscreen first. A consumer reacts to the change on `document`'s `fullscreenchange`. Runtime: `runtime.fullscreen.toggle(button)`, `runtime.fullscreen.sync()`, `runtime.tip(key, fallback)`.
 
 ## 9. `window.urui`
 
@@ -331,9 +236,7 @@ Frozen; each group frozen individually. `boot` may be called once.
 | `status`, `tabs.*`, `editor.{primary,secondary}`, `explorer.*`, `panes.*`, `session.*`, `files.*`, `shortcuts.register`, `layout.*`, `problem.*`, `dialog.{help,error}` | **the consumer's hook object** | absent hook ⇒ `undefined` |
 | `dialog.confirm`, `dialog.prompt` | consumer hook | `window.confirm` / `window.prompt` when the hook returns `undefined` |
 
-The facade is a dispatch table, not an implementation. `urui.tabs.*` and
-`urui.files.*` are names a consumer may implement; urui's own document tabs
-and files are `runtime.documents`, not these.
+The facade is a dispatch table, not an implementation. `urui.tabs.*` and `urui.files.*` are names a consumer may implement; urui's own document tabs and files are `runtime.documents`, not these.
 
 ## 10. `createRuntime(options)`
 
@@ -355,96 +258,27 @@ and files are `runtime.documents`, not these.
 | `session` | persistence banner | `read(key)`, `validate(key, raw)` for `%app` slots |
 | `shortcuts` | shortcuts banner | `preview(event)`, `onKeydown(event)` |
 
-`choices` carries `previousId`, `restore` (the `start()` selection), `focus`,
-`reactivate`, and whatever a caller passed to `docs.select`.
+`choices` carries `previousId`, `restore` (the `start()` selection), `focus`, `reactivate`, and whatever a caller passed to `docs.select`.
 
 ## 11. `runtime.documents` and the returned object
 
-`runtime.documents`: `start`, `list`, `active`, `get`, `create(store, {text,
-path, label, clean, fields, activate, focus, mark})`, `update(store, id, {text,
-label, fields})`, `select(store, id, choices)`, `close`,
-`closeWhere(store, predicate)` (closes each tab `predicate` names, asking
-about unsaved ones; answers how many closed), `open(store, path?)`,
-`save(store, {as})`, `remove`, `dirty`, `addRef`, `editor(store)`,
-`pickPath({store, scope, title, extra, mark, value})`,
-`markdown(text)` (a promise of the file wire's rendered HTML: shared by exact
-text, the eight most recent kept, refused over 64 KiB, and never asked again
-after a 400), `previews.register(mark, factory)`, `previews.get(mark)`,
-`previews.refresh(store)` (shows the store's previews of its active tab again,
-for a change urui does not see, such as the app's own state; urui redraws
-after a save itself),
-`trees.refresh(view?)`,
-`trees.show(view)`. urui registers `md`, `html` and `txt` previewers itself.
+`runtime.documents`: `start`, `list`, `active`, `get`, `create(store, {text, path, label, clean, fields, activate, focus, mark})`, `update(store, id, {text, label, fields})`, `select(store, id, choices)`, `close`, `closeWhere(store, predicate)` (closes each tab `predicate` names, asking about unsaved ones; answers how many closed), `open(store, path?)`, `save(store, {as})`, `remove`, `dirty`, `addRef`, `editor(store)`, `pickPath({store, scope, title, extra, mark, value})`, `markdown(text)` (a promise of the file wire's rendered HTML: shared by exact text, the eight most recent kept, refused over 64 KiB, and never asked again after a 400), `previews.register(mark, factory)`, `previews.get(mark)`, `previews.refresh(store)` (shows the store's previews of its active tab again, for a change urui does not see, such as the app's own state; urui redraws after a save itself), `trees.refresh(view?)`, `trees.show(view)`. urui registers `md`, `html` and `txt` previewers itself.
 
-A draft made with `mark` keeps it, when one of the store's roots admits that
-mark; otherwise the mark is dropped. The draft's previewer, Ace mode (by the
-store's `modes`), the save dialog's starting format and its first save all
-follow it, and a session restore keeps it. Without `text`, a draft of a
-declared kind starts with that kind's `starter`.
+A draft made with `mark` keeps it, when one of the store's roots admits that mark; otherwise the mark is dropped. The draft's previewer, Ace mode (by the store's `modes`), the save dialog's starting format and its first save all follow it, and a session restore keeps it. Without `text`, a draft of a declared kind starts with that kind's `starter`.
 
-A previewer is a factory, not an object: `factory({host, store, live})`
-mounts one instance into that store's `{store}-preview` host, or into
-`#live-preview` with `live: true`, and returns `{show(tab), hide(),
-dispose()}`, plus an optional `update(tab, text)` for live edits. Each store
-gets its own instance per mark and host, built on first show, so two stores
-previewing one mark never share DOM. `factory.render(panel, text)` draws a
-reference; `factory.title` heads a live preview (default Preview);
-`factory.toggle = false` keeps it out of the source/preview toggle (the
-built-in `txt` previewer is live only). Registering a mark again disposes
-all of its instances and rebuilds the ones on screen. Anything but a
-function throws a `TypeError`.
+A previewer is a factory, not an object: `factory({host, store, live})` mounts one instance into that store's `{store}-preview` host, or into `#live-preview` with `live: true`, and returns `{show(tab), hide(), dispose()}`, plus an optional `update(tab, text)` for live edits. Each store gets its own instance per mark and host, built on first show, so two stores previewing one mark never share DOM. `factory.render(panel, text)` draws a reference; `factory.title` heads a live preview (default Preview); `factory.toggle = false` keeps it out of the source/preview toggle (the built-in `txt` previewer is live only). Registering a mark again disposes all of its instances and rebuilds the ones on screen. Anything but a function throws a `TypeError`.
 
-A `live` store's active tab previews in `#live-preview` whenever its mark
-has a previewer. While it shows, the result pane's panel band has
-`.live-previewing`, which hides its other children, and the pane's
-`.pane-title` reads the factory's `title`; both revert when it stops. Edits
-reach `update(tab, text)`, else `show(tab)`, after `limits.renderDebounce`.
-The built-in `md` previewer renders live through `documents.markdown`,
-keeping what it shows until the answer and drawing its own small Markdown
-when the wire refuses; in a store's own preview host and in references it
-draws its own Markdown at once. Server HTML links open in a new tab.
+A `live` store's active tab previews in `#live-preview` whenever its mark has a previewer. While it shows, the result pane's panel band has `.live-previewing`, which hides its other children, and the pane's `.pane-title` reads the factory's `title`; both revert when it stops. Edits reach `update(tab, text)`, else `show(tab)`, after `limits.renderDebounce`. The built-in `md` previewer renders live through `documents.markdown`, keeping what it shows until the answer and drawing its own small Markdown when the wire refuses; in a store's own preview host and in references it draws its own Markdown at once. Server HTML links open in a new tab.
 
-`open` and `save` never apply a late response over newer state. Opens of
-one store and path run one at a time. A reload whose tab was edited while
-the load was out asks to discard again; declining returns the tab
-untouched. A tab closed while its load or save was out stays closed: `open`
-resolves `undefined`, and `save` writes the file, reports it, and resolves
-`undefined`. Edits made during a save stay dirty against the saved text.
+`open` and `save` never apply a late response over newer state. Opens of one store and path run one at a time. A reload whose tab was edited while the load was out asks to discard again; declining returns the tab untouched. A tab closed while its load or save was out stays closed: `open` resolves `undefined`, and `save` writes the file, reports it, and resolves `undefined`. Edits made during a save stay dirty against the saved text.
 
-Also on the runtime object: `notify(message, {kind, sticky, details})`,
-`confirm(kind, detail)` (a promise of a boolean), `copy(text)`, and the
-groups `shortcuts`, `panes`, `theme`, `status`, `layout`, `explorer` (with
-`docs`, `refs`, `context`), `session` (including `encodeSource` /
-`decodeSource(encoded, spec)`), `dialogs`, `a11y`, `start`, and `wire`.
-`explorer.context.open(store, path, source, event, detail)` opens the
-file context menu on any target; `detail` is merged into the target the
-items act on, so a consumer's own tree can use it. `dialogs.modal(element,
-{close, fallback})` → `{open(focus), close(restoreFocus), isOpen}` puts a
-consumer dialog on the modal controller, ranked above settings and below
-the file and confirm dialogs.
-A tab loaded with `readonly` keeps `readonly: true`, persists it, and is
-read-only like a tab from a `save=|` root.
-`explorer.onChange(fn)` calls `fn({view, open})` after every view switch and
-every collapse or expand, and returns an unsubscribe.
+Also on the runtime object: `notify(message, {kind, sticky, details})`, `confirm(kind, detail)` (a promise of a boolean), `copy(text)`, and the groups `shortcuts`, `panes`, `theme`, `status`, `layout`, `explorer` (with `docs`, `refs`, `context`), `session` (including `encodeSource` / `decodeSource(encoded, spec)`), `dialogs`, `a11y`, `start`, and `wire`. `explorer.context.open(store, path, source, event, detail)` opens the file context menu on any target; `detail` is merged into the target the items act on, so a consumer's own tree can use it. `dialogs.modal(element, {close, fallback})` → `{open(focus), close(restoreFocus), isOpen}` puts a consumer dialog on the modal controller, ranked above settings and below the file and confirm dialogs. A tab loaded with `readonly` keeps `readonly: true`, persists it, and is read-only like a tab from a `save=|` root. `explorer.onChange(fn)` calls `fn({view, open})` after every view switch and every collapse or expand, and returns an unsubscribe.
 
-`a11y.menu(menu, {onClose})` drives a consumer's role=menu of role=menuitem
-buttons: `open(source, event)` places it (at the pointer for a contextmenu
-event, else beside `source`) and focuses the first item; Up/Down wrap,
-Home/End jump, Escape or Tab closes it and refocuses `source`; the
-dispatcher closes it on Escape; an outside click or a resize closes it.
-Hide items with the `hidden` attribute. `a11y.tablist(list)` gives
-role=tab buttons one tab stop (the aria-selected one), arrow-key wrapping
-(Up/Down under aria-orientation="vertical"), and Home/End; a key focuses
-and clicks the tab, so the consumer's click handler selects. Call its
-`sync()` after selecting without a click. It is unfrozen and
-unversioned; read the `// ---- the runtime object ----` banner for the
-exact members.
+`a11y.menu(menu, {onClose})` drives a consumer's role=menu of role=menuitem buttons: `open(source, event)` places it (at the pointer for a contextmenu event, else beside `source`) and focuses the first item; Up/Down wrap, Home/End jump, Escape or Tab closes it and refocuses `source`; the dispatcher closes it on Escape; an outside click or a resize closes it. Hide items with the `hidden` attribute. `a11y.tablist(list)` gives role=tab buttons one tab stop (the aria-selected one), arrow-key wrapping (Up/Down under aria-orientation="vertical"), and Home/End; a key focuses and clicks the tab, so the consumer's click handler selects. Call its `sync()` after selecting without a click. It is unfrozen and unversioned; read the `// ---- the runtime object ----` banner for the exact members.
 
 ## 12. `createAceEditorAdapter(host, options)`
 
-Throws if `window.ace` is missing, if `options.assets` is absent, or if the
-Beautify extension did not load. For store editors `docMount` catches it,
-shows `{host}-load-error`, and uses a stand-in so tabs keep working.
+Throws if `window.ace` is missing, if `options.assets` is absent, or if the Beautify extension did not load. For store editors `docMount` catches it, shows `{host}-load-error`, and uses a stand-in so tabs keep working.
 
 | Option | Effect |
 | --- | --- |
@@ -453,21 +287,13 @@ shows `{host}-load-error`, and uses a stand-in so tabs keep working.
 | `platform` | overrides Ace's keyboard platform (`win` / `mac`) |
 | `label`, `labelledBy`, `describedBy` | accessible name and description on the hidden textarea |
 
-The adapter returns `getSource`, `setSource`, `replaceRange`, `getSelection`,
-`setSelection`, `selectRange`, `offsetToPosition`, `positionToOffset`,
-`focus`, `onChange` (returns an unsubscribe), `isFocused`, `setDiagnostic`,
-`setTheme`, `setKeybindings`, `setReadOnly`, `setMode(mode)` (an absent
-mode is the one the adapter was made with), `refresh`.
+The adapter returns `getSource`, `setSource`, `replaceRange`, `getSelection`, `setSelection`, `selectRange`, `offsetToPosition`, `positionToOffset`, `focus`, `onChange` (returns an unsubscribe), `isFocused`, `setDiagnostic`, `setTheme`, `setKeybindings`, `setReadOnly`, `setMode(mode)` (an absent mode is the one the adapter was made with), `refresh`.
 
-`setSource(source, {history, selection, notify})`: `history` is `undoable`
-(default) or `reset`; any other value throws. A mutation suppresses Ace's own
-change events and fires the adapter's listeners once, unless `notify` is
-exactly `false`.
+`setSource(source, {history, selection, notify})`: `history` is `undoable` (default) or `reset`; any other value throws. A mutation suppresses Ace's own change events and fires the adapter's listeners once, unless `notify` is exactly `false`.
 
 ## 13. CSS sections
 
-`++compose` welds sections in the order given; `+$section` is the closed set
-`%tokens %shell %explorer %tabs %dialogs %controls %responsive`.
+`++compose` welds sections in the order given; `+$section` is the closed set `%tokens %shell %explorer %tabs %dialogs %controls %responsive`.
 
 | Section | Owns |
 | --- | --- |
@@ -479,8 +305,7 @@ exactly `false`.
 | `%controls` | base control metrics, theme control, icon buttons, drawn icons, fullscreen state |
 | `%responsive` | the single `max-width: 760px` query |
 
-`%controls` goes before the component sections; `%responsive` last; consumer
-rules after all of them.
+`%controls` goes before the component sections; `%responsive` last; consumer rules after all of them.
 
 ## 14. Documentation panel
 
@@ -490,15 +315,6 @@ rules after all of them.
 | table of contents | `GET ${config.appId.base}/doc.toc`, requiring `text/plain` | the same fallback |
 | a leaf page | an iframe at `config.docsRoot + path` | the frame just fails to load |
 
-`doc.toc` is an indented `/slug title` list: two spaces per level, one level
-of nesting, slugs matching `[A-Za-z0-9._~-]` with at most two segments.
+`doc.toc` is an indented `/slug title` list: two spaces per level, one level of nesting, slugs matching `[A-Za-z0-9._~-]` with at most two segments.
 
-An optional `x-docs-version` header on `doc.toc` versions the pages: the
-runtime appends `?v=<version>` to the help links, the iframe `src`, and
-same-origin links under `docsRoot` inside a loaded page, so a plain reload
-after the docs change misses every browser and Eyre cache. Without the
-header, addresses stay bare. The consumer stamps it with
-`(docs-versioned:uhttp payload (mole |.(.^(@uvI %cz (en-beam byk.bowl /doc)))))`.
-Never drive the `doc.toc` route from `-test`: under a test bowl the `%cz`
-scry names a ship or case the test ship may not hold, blocks, escapes
-`mole`, and kills the test thread.
+An optional `x-docs-version` header on `doc.toc` versions the pages: the runtime appends `?v=<version>` to the help links, the iframe `src`, and same-origin links under `docsRoot` inside a loaded page, so a plain reload after the docs change misses every browser and Eyre cache. Without the header, addresses stay bare. The consumer stamps it with `(docs-versioned:uhttp payload (mole |.(.^(@uvI %cz (en-beam byk.bowl /doc)))))`. Never drive the `doc.toc` route from `-test`: under a test bowl the `%cz` scry names a ship or case the test ship may not hold, blocks, escapes `mole`, and kills the test thread.

@@ -1,19 +1,10 @@
 # Ace editor keys
 
-The default keybindings of the vendored Ace editor, on Windows and
-Linux. **Generated** from `tests/browser/ace-win-linux-shortcuts.json`
-by `bin/keyboard-docs.js`, which is the same manifest the cross-app
-conflict gate reads — so this page and the gate cannot disagree about
-what Ace binds. Do not edit it by hand.
+The default keybindings of the vendored Ace editor, on Windows and Linux. **Generated** from `tests/browser/ace-win-linux-shortcuts.json` by `bin/keyboard-docs.js`, which is the same manifest the cross-app conflict gate reads — so this page and the gate cannot disagree about what Ace binds. Do not edit it by hand.
 
-Pinned at Ace 1.44.0, revision
-`da98d501d58b`. Selecting **Vim** under
-Settings → Keybindings replaces this keymap wholesale; those bindings
-are pinned separately in `tests/browser/vim-chords.json`.
+Pinned at Ace 1.44.0, revision `da98d501d58b`. Selecting **Vim** under Settings → Keybindings replaces this keymap wholesale; those bindings are pinned separately in `tests/browser/vim-chords.json`.
 
-An application chord that displaces one of these is recorded in the
-app's `tests/browser/shortcut-exceptions.json`, with what it displaces
-and how that stays reachable. See `key-policy.md`.
+An application chord that displaces one of these is recorded in the app's `tests/browser/shortcut-exceptions.json`, with what it displaces and how that stays reachable. See `key-policy.md`.
 
 ## Line Operations
 

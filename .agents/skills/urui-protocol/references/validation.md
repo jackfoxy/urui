@@ -1,8 +1,6 @@
 # Validation and debugging
 
-Two sets of commands exist. **Which ones you have depends on the checkout you
-are in.** Verify before quoting one to the user: `ls tests/ bin/
-package.json`.
+Two sets of commands exist. **Which ones you have depends on the checkout you are in.** Verify before quoting one to the user: `ls tests/ bin/ package.json`.
 
 ## 1. Commands in a consumer desk
 
@@ -18,8 +16,7 @@ Confirmed for graph-viz; obelisk and a newly adopting desk may have fewer.
 
 ## 2. Commands in the urui checkout
 
-Useful beside a consumer; do not tell a user to run these from a consumer
-desk.
+Useful beside a consumer; do not tell a user to run these from a consumer desk.
 
 | Command | Covers |
 | --- | --- |
@@ -45,27 +42,18 @@ desk.
 | `urui-ace.hoon` / `urui-http.hoon` | their Hoon suites |
 | a persisted slot | the doubles `runtime` and `documents` scenarios, then a real reload: write, reload, confirm restoration |
 
-Digests are a change-detection tool, not a test: page and css are
-byte-identical after a pure Hoon-comment change, while javascript moves
-whenever an emitted cord does — comments inside `'''` blocks ship to the
-browser.
+Digests are a change-detection tool, not a test: page and css are byte-identical after a pure Hoon-comment change, while javascript moves whenever an emitted cord does — comments inside `'''` blocks ship to the browser.
 
 ## 4. Coverage that does not exist
 
 State these as gaps rather than assuming a test protects you.
 
-- **Verified Clay writes end to end.** `urui-files` plans and takes are
-  unit-tested, and the browser suites use a double of the wire; only a ship
-  exercises a real `%warp`/`%info`/`%wait` round trip.
-- **The fixture agent's file route.** `tests/fixture/app/urui-fixture.hoon`
-  does not serve `/apps/urui-fixture/files`; on a ship its trees show an
-  error toast.
+- **Verified Clay writes end to end.** `urui-files` plans and takes are unit-tested, and the browser suites use a double of the wire; only a ship exercises a real `%warp`/`%info`/`%wait` round trip.
+- **The fixture agent's file route.** `tests/fixture/app/urui-fixture.hoon` does not serve `/apps/urui-fixture/files`; on a ship its trees show an error toast.
 - **`++require-auth:urui-http`** has Hoon tests but no caller.
 - **Session migration** has no tests because it has no implementation.
-- **The compact frame** is covered by Hoon shell tests only; no consumer
-  ships it.
-- **Accessibility** is asserted structurally — roles, `aria-*`, focus
-  restoration — not by an audit tool.
+- **The compact frame** is covered by Hoon shell tests only; no consumer ships it.
+- **Accessibility** is asserted structurally — roles, `aria-*`, focus restoration — not by an audit tool.
 
 ## 5. Debugging entry points
 

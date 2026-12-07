@@ -1,10 +1,6 @@
 # Architecture: ownership, order, and flow
 
-Every claim here is traceable to a file and a named arm, section banner, or
-function. Verify before relying on it; `lib/urui-js.hoon` is a Hoon core of
-cords wrapping several thousand lines of emitted JavaScript, organised by
-`// ---- name ----` banners inside the `++runtime`, `++shortcuts`, and
-`++documents` arms.
+Every claim here is traceable to a file and a named arm, section banner, or function. Verify before relying on it; `lib/urui-js.hoon` is a Hoon core of cords wrapping several thousand lines of emitted JavaScript, organised by `// ---- name ----` banners inside the `++runtime`, `++shortcuts`, and `++documents` arms.
 
 ## 1. Ownership map
 
@@ -29,8 +25,7 @@ cords wrapping several thousand lines of emitted JavaScript, organised by
 
 ## 2. Build order, in Hoon
 
-A consumer's web lib composes the page, the css, and the javascript. Order
-inside `++javascript` is a hard requirement:
+A consumer's web lib composes the page, the css, and the javascript. Order inside `++javascript` is a hard requirement:
 
 ```hoon
 ++  javascript
@@ -41,39 +36,19 @@ inside `++javascript` is a hard requirement:
   ==
 ```
 
-`++core` captures `window.URUI_CONFIG` into `api.config` at definition time,
-so the config assignment must precede it. `core:ujs` already contains the
-runtime, the shortcuts, the documents module, and the Ace adapter.
+`++core` captures `window.URUI_CONFIG` into `api.config` at definition time, so the config assignment must precede it. `core:ujs` already contains the runtime, the shortcuts, the documents module, and the Ace adapter.
 
-The page comes from `(build:shell spec)`. `++has-views` picks the frame: a
-reference pane whose `%tabs` band carries a `%views` level gets `++full`
-(explorer aside, workspace, both resizers, settings, help, context menu);
-anything else gets `++compact`. With `files` set, `++document-dialogs` adds
-the file dialog, confirm dialog, and toast. `++compact` is presentation
-only: a spec with `files` set and no `%views` level crashes in `++build`.
-Both frames append `head` marl (favicon, meta) after the styles, and
-`settings` marl at the end of the Settings card, after urui's theme,
-keybinding, and layout fields. urui does not bind or persist consumer
-settings controls; the consumer's own script does.
+The page comes from `(build:shell spec)`. `++has-views` picks the frame: a reference pane whose `%tabs` band carries a `%views` level gets `++full` (explorer aside, workspace, both resizers, settings, help, context menu); anything else gets `++compact`. With `files` set, `++document-dialogs` adds the file dialog, confirm dialog, and toast. `++compact` is presentation only: a spec with `files` set and no `%views` level crashes in `++build`. Both frames append `head` marl (favicon, meta) after the styles, and `settings` marl at the end of the Settings card, after urui's theme, keybinding, and layout fields. urui does not bind or persist consumer settings controls; the consumer's own script does.
 
 ## 3. Load order, in the browser
 
-1. `<head>`: charset, viewport, title, then an **inline** script from
-   `++theme-bootstrap` — it reads `localStorage[storageKey]`, checks
-   `version === storageVersion`, and stamps `data-theme` and
-   `data-effective-theme` on `<html>` before first paint. Then the
-   `styles` list, in order (absolute path → `<link>`, anything else →
-   inline `<style>`; see `++style-tag`).
-2. `<body>`: the frame, then the `scripts` list in order. Conventionally Ace
-   core, the Ace config script from `++config-js:urui-ace`, themes and
-   extensions, then the application bundle last.
-3. The bundle runs: `URUI_CONFIG` is assigned, `++core`'s IIFE freezes and
-   publishes `window.urui`, then consumer code runs.
+1. `<head>`: charset, viewport, title, then an **inline** script from `++theme-bootstrap` — it reads `localStorage[storageKey]`, checks `version === storageVersion`, and stamps `data-theme` and `data-effective-theme` on `<html>` before first paint. Then the `styles` list, in order (absolute path → `<link>`, anything else → inline `<style>`; see `++style-tag`).
+2. `<body>`: the frame, then the `scripts` list in order. Conventionally Ace core, the Ace config script from `++config-js:urui-ace`, themes and extensions, then the application bundle last.
+3. The bundle runs: `URUI_CONFIG` is assigned, `++core`'s IIFE freezes and publishes `window.urui`, then consumer code runs.
 
 ## 4. Startup order, in consumer code
 
-Both consumers follow these constraints; the exact placement of `boot`
-differs (Obelisk calls it last, Graph Viz runs its startup inside `onReady`).
+Both consumers follow these constraints; the exact placement of `boot` differs (Obelisk calls it last, Graph Viz runs its startup inside `onReady`).
 
 | Step | Call | Why here |
 | --- | --- | --- |
@@ -83,11 +58,7 @@ differs (Obelisk calls it last, Graph Viz runs its startup inside `onReady`).
 | 6 | `runtime.shortcuts.register(command, handler)` | an unregistered command is skipped; urui registers `open:{store}`, `save:{store}`, `save-as:{store}` itself |
 | 7 | `window.urui.boot(hooks)` once | a second call throws `urui.boot called more than once`; it installs the hook table and calls `onReady(api)` synchronously |
 
-A `window.urui.*` dispatch method with no hook behind it (before `boot`, or
-a hook the consumer did not install) throws `urui: no {group}.{method} hook
-installed`, except `config`, `runtime`, `editor.adapter`, and
-`dialog.confirm`/`dialog.prompt`, which fall back to `window.confirm` and
-`window.prompt`. `onReady` is optional.
+A `window.urui.*` dispatch method with no hook behind it (before `boot`, or a hook the consumer did not install) throws `urui: no {group}.{method} hook installed`, except `config`, `runtime`, `editor.adapter`, and `dialog.confirm`/`dialog.prompt`, which fall back to `window.confirm` and `window.prompt`. `onReady` is optional.
 
 ## 5. Data and event flow
 
@@ -107,11 +78,8 @@ consumer ──> window.urui.<method> ──> installed hook ──> consumer
 
 Two consumer seams, easy to confuse:
 
-- **`options.*`** (passed to `createRuntime`): urui calling *out* to the
-  application — domain hooks per store, pane callbacks, session slots.
-- **`hooks.*`** (passed to `urui.boot`): the application's implementation of
-  `window.urui.*`, for code that only has the facade — test harnesses, other
-  scripts on the page. urui itself never calls these.
+- **`options.*`** (passed to `createRuntime`): urui calling *out* to the application — domain hooks per store, pane callbacks, session slots.
+- **`hooks.*`** (passed to `urui.boot`): the application's implementation of `window.urui.*`, for code that only has the facade — test harnesses, other scripts on the page. urui itself never calls these.
 
 ## 6. Naming invariants the runtime resolves literally
 
@@ -127,9 +95,7 @@ Two consumer seams, easy to confuse:
 | `{store}-{n}` tab ids, `docs-{n}`, `ref-{n}` | `docCreate`, docs and ref sections | `idPattern` on session load |
 | urui slot keys (`paneWidth`, `explorerView`, `refTabs`, `fileTrees`, …) | consumer `slots` | `readSlot` / `loadSession`, by exact key |
 
-A `%documents` tab level's `kind` must name a store in `config.files.stores`;
-any other `kind` gives an empty level. A `$tree`'s `view` must be one of the
-`%views` level's `fixed` names, or its tree has no element to render into.
+A `%documents` tab level's `kind` must name a store in `config.files.stores`; any other `kind` gives an empty level. A `$tree`'s `view` must be one of the `%views` level's `fixed` names, or its tree has no element to render into.
 
 ## 7. Public, seam, or internal
 
